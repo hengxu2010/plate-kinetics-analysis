@@ -1,4 +1,4 @@
-Plate Kinetics Analysis v3.5.1
+Plate Kinetics Analysis 3.19.0
 
 The original application code is licensed under the MIT License in LICENSE.
 Third-party components retain their own licenses and copyright notices.
@@ -9,11 +9,26 @@ Copyright (C) 2012-present SheetJS LLC
 License: Apache License, Version 2.0
 License URL: https://www.apache.org/licenses/LICENSE-2.0
 
-The SheetJS library is embedded in index.html as packed data. The full Apache
-License 2.0 text and attribution are included in index.html immediately before
-the embedded library. Retain those notices when redistributing the HTML.
+The SheetJS library is embedded in PlateKineticsAnalysis.html (in a release:
+PlateKineticsAnalysis_v<version>.html) as packed data. The full Apache License
+2.0 text and attribution are included in that file immediately before the
+embedded library. Retain those notices when redistributing the HTML.
 
 The PCRD parser source comments also acknowledge these format references:
 https://github.com/RByers/zpcrweb/blob/main/docs/pcrd.md
 https://github.com/tomzzzhang/SHARP-processor/blob/master/PCRD_FORMAT.md
 Those references and the source comments remain intact in this release.
+
+Windows desktop program only (PlateKineticsAnalysis-Setup.exe and the portable zip)
+
+Microsoft Edge WebView2 SDK 1.0.4370.26
+Files: Microsoft.Web.WebView2.Core.dll, Microsoft.Web.WebView2.WinForms.dll,
+WebView2Loader.dll (beside the program, unchanged, signed by Microsoft)
+Copyright (C) Microsoft Corporation. All rights reserved.
+License: a BSD-style license (three clauses); its full text is installed as
+LICENSE-WebView2.txt beside the program.
+Source: https://www.nuget.org/packages/Microsoft.Web.WebView2
+
+The program's window uses the Microsoft Edge WebView2 Runtime and the .NET
+Framework 4.8 that come with Windows; they are not part of the program.
+The desktop program's own THIRD-PARTY-NOTICES.txt is installed beside it.

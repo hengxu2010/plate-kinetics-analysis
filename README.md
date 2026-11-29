@@ -6,19 +6,19 @@ Analyze kinetic curves from 96- and 384-well plates in a browser. Plate Kinetics
 
 **[Open the web application](https://tools.fow.mobi/kinetics/)** · **[Download v3.19.0](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.19.0)** · **[Report an issue](https://github.com/hengxu2010/plate-kinetics-analysis/issues)**
 
-`index.html` in this repository is the offline copy of version 3.19.0, the version the website runs as of 2026-11-29. The website is maintained separately and may later run a newer version. Earlier releases stay available under [Releases](https://github.com/hengxu2010/plate-kinetics-analysis/releases) (v3.5.1 is the version the DOI below was registered for).
+`PlateKineticsAnalysis.html` in this repository is the offline copy of version 3.19.0 (the whole application in one file: open it in a current desktop browser), the version the website runs as of 2026-11-29. The website is maintained separately and may later run a newer version. Earlier releases stay available under [Releases](https://github.com/hengxu2010/plate-kinetics-analysis/releases) (v3.5.1 is the version the DOI below was registered for).
 
 ## Screenshots / 界面截图
 
-The screenshots show **v3.5.2**; the layout of 3.19.0 differs in details (the analysis settings open as a strip from the top bar, and plates support multi-layer grouping). Click an image to view it at full size.
+The screenshots show **version 3.19.0** with simulated data only: the application's own example data (“Try the example data”, with its example groups) and a simulated 384-well plate. Click an image to view it at full size.
 
-截图是 **v3.5.2** 的界面；3.19.0 的界面细节有所不同（分析设置从顶栏按钮展开成一条，孔板支持多层分组）。点击图片可查看原图。
+截图是 **3.19.0** 的界面，只用了模拟数据：程序自带的示例数据（“示例数据”及示例分组）和一块模拟的 384 孔板。点击图片可查看原图。
 
 | 96-well overview / 96 孔板总览 | Heat map and well selection / 热图与选孔 |
 | --- | --- |
-| [![96-well overview with per-well curves, group mean kinetics and summary statistics](02-overview.png)](02-overview.png)<br>Per-well curve thumbnails, group mean kinetics and summary statistics.<br>单孔曲线缩略图、分组平均曲线及统计结果。 | [![Lag-time heat map linked to selected-well curves and parameters](03-heatmap-selection.png)](03-heatmap-selection.png)<br>Lag-time heat map linked to selected-well curves and kinetic parameters.<br>起峰时间热图与选孔联动，显示所选孔的曲线及参数。 |
+| [![96-well overview with curve thumbnails, group mean curves with SD bands and group statistics](02-overview.png)](02-overview.png)<br>Curve thumbnails in every well, group mean curves with ± SD bands, group statistics; two grouping layers (“By sample”, “By type”).<br>每孔曲线缩略图、带 ± SD 的分组平均曲线、分组统计；两个分组层（按样品、按类型）。 | [![Lag-time heat map with three selected groups of wells, their curves with parameter markers and their per-well parameters](03-heatmap-selection.png)](03-heatmap-selection.png)<br>Lag-time heat map; the selected wells’ curves with parameter markers (lag time, T50, plateau, max-slope tangent) and their per-well parameters.<br>起峰时间热图；所选孔的曲线带参数标记（起峰时间、T50、平台、最大斜率切线）及每孔参数。 |
 | **Group comparison / 组间比较** | **384-well analysis / 384 孔板分析** |
-| [![Lag-time comparison with individual wells and group statistics](05-comparison.png)](05-comparison.png)<br>Individual wells, mean ± SD and Holm-adjusted Mann–Whitney U tests.<br>单孔数据、均值 ± SD，以及 Holm 校正的 Mann–Whitney U 检验。 | [![384-well lag-time heat map and kinetic curves](09-plate-384.png)](09-plate-384.png)<br>Lag-time heat map and kinetic curves for all wells.<br>384 孔板起峰时间热图与全部孔动力学曲线。 |
+| [![Lag-time comparison: individual wells, mean ± SD, each group against the positive control](05-comparison.png)](05-comparison.png)<br>Individual wells, mean ± SD, wells without a rise marked; each group against the positive control (Welch’s t-test, Holm-adjusted), with an overall test.<br>单孔数据、均值 ± SD，标出未起峰的孔；各组对阳性对照的检验（Welch t 检验，Holm 校正）及总体检验。 | [![384-well lag-time heat map, all curves coloured by group and group statistics](09-plate-384.png)](09-plate-384.png)<br>A 384-well plate imported with its sample names and grouped by them: lag-time heat map, all 384 curves by group, group statistics.<br>按文件中的样品名导入并自动分组的 384 孔板：起峰时间热图、按组着色的全部 384 条曲线、分组统计。 |
 
 ## Features
 
@@ -74,7 +74,7 @@ Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff)
 
 ## License
 
-The original application code is released under the [MIT license](LICENSE), copyright hx_mao. The bundled SheetJS Community Edition 0.20.3 retains its Apache License 2.0 terms and notices, included in `index.html`. See [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+The original application code is released under the [MIT license](LICENSE), copyright hx_mao. The bundled SheetJS Community Edition 0.20.3 retains its Apache License 2.0 terms and notices, included in `PlateKineticsAnalysis.html`. The Windows desktop program also carries Microsoft's Edge WebView2 SDK files under their own licence. See [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
 
 ## 中文说明
 
