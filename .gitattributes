@@ -1,4 +1,5 @@
-index.html -text
+PlateKineticsAnalysis.html -text
+*.png binary
 *.md text eol=lf
 *.cff text eol=lf
 *.txt text eol=lf
