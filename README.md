@@ -2,21 +2,21 @@
 
 **English** · [中文](README.zh-CN.md)
 
-**Version 3.19.0** · hx_mao · MIT license
+**Version 3.20.0** · hx_mao · MIT license
 
 Analyze kinetic curves from 96- and 384-well plates: import instrument files and spreadsheets, group the wells (in several
 layers if needed), calculate lag time, T50 and other curve parameters, compare groups with statistical tests, and export
 figures, tables and reports. The whole application is one HTML file that runs in the browser, also offline, and as a
 Windows desktop program.
 
-**[Open the web application](https://tools.fow.mobi/kinetics/)** · **[Download v3.19.0](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.19.0)** · **[Report an issue](https://github.com/hengxu2010/plate-kinetics-analysis/issues)**
+**[Open the web application](https://tools.fow.mobi/kinetics/)** · **[Download v3.20.0](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.20.0)** · **[Report an issue](https://github.com/hengxu2010/plate-kinetics-analysis/issues)**
 
 ## Download
 
-| File ([release v3.19.0](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.19.0)) | What it is |
+| File ([release v3.20.0](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.20.0)) | What it is |
 | --- | --- |
-| `PlateKineticsAnalysis_v3.19.0.html` | The whole application in one HTML file: open it in a current desktop browser, also offline. In this repository it is `PlateKineticsAnalysis.html`. |
-| `PlateKineticsAnalysis-Setup.exe` | Windows desktop program (installer). Opens `.pkproj` project files and the `.pk` experiment files of Plate Kinetics Live; checks this repository for updates and installs one only when its SHA-256 matches `SHA256SUMS.txt`. |
+| `PlateKineticsAnalysis_v3.20.0.html` | The whole application in one HTML file: open it in a current desktop browser, also offline. In this repository it is `PlateKineticsAnalysis.html`. |
+| `PlateKineticsAnalysis-Setup.exe` | Windows desktop program (installer). Opens `.pkd` files (projects, and the experiment files of Plate Kinetics Live) and project files of before (`.json`, `.pkproj`); checks this repository for updates and installs one only when its SHA-256 matches `SHA256SUMS.txt`. |
 | `PlateKineticsAnalysis-portable.zip` | The same desktop program, without installing |
 | `SHA256SUMS.txt` | SHA-256 of the files above |
 
@@ -59,7 +59,7 @@ Every well of each group, mean ± SD, wells without a rise marked; each group ag
 
 ## Features
 
-- **Import** Excel workbooks (XLSX, XLSM, XLSB, XLS, ODS), CSV and text tables, or paste a table; native QPS, QPSX, Bio-Rad PCRD and BMG RUC files; the `.pk` experiment files of Plate Kinetics Live. Common layouts, wells, channels and time are recognized; several files at once, each channel separately.
+- **Import** Excel workbooks (XLSX, XLSM, XLSB, XLS, ODS), CSV and text tables, or paste a table; native QPS, QPSX, Bio-Rad PCRD and BMG RUC files; the `.pkd` experiment files of Plate Kinetics Live. Common layouts, wells, channels and time are recognized; several files at once, each channel separately.
 - **Plates and groups**: 96 or 384 wells; sample names, replicate groups, colors, excluded wells; up to six grouping layers (e.g. sample, dilution, replicate) shown one at a time, stacked or side by side; frames and reusable plate layouts.
 - **Curve parameters**: baseline, maximum signal, lag time, T50, time to plateau, maximum slope, area under the curve and Fmax/F0, with configurable definitions and time windows; threshold and cut-off lines can be dragged on the chart; one set of settings for all datasets or one per dataset.
 - **Statistics**: group statistics (mean ± SD, SEM, CV% or median), the cross table of two layers, and a comparison plot with Welch's t-test, the Mann–Whitney U test or Fisher's exact test, against a control or between all pairs, Holm- or Bonferroni-adjusted.
@@ -68,7 +68,7 @@ Every well of each group, mean ± SD, wells without a rise marked; each group ag
 
 ## Quick start
 
-1. Open the [website](https://tools.fow.mobi/kinetics/), or download `PlateKineticsAnalysis_v3.19.0.html` from the [release](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.19.0) and open it in a current desktop browser (on Windows you can install the desktop program instead).
+1. Open the [website](https://tools.fow.mobi/kinetics/), or download `PlateKineticsAnalysis_v3.20.0.html` from the [release](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.20.0) and open it in a current desktop browser (on Windows you can install the desktop program instead).
 2. Select **Import data** and choose your instrument export or spreadsheet.
 3. Check the detected data block, channel, wells and time unit in the preview. When the file has cycle numbers but no sampling times, enter the real reading interval.
 4. Name and group the wells, check the excluded wells, and choose the analysis settings.
@@ -82,7 +82,7 @@ Importing and analyzing happen in the browser; nothing is uploaded. Creating or 
 
 ## Citation
 
-hx_mao (2026). *Plate Kinetics Analysis* (Version 3.19.0) [Computer software]. https://doi.org/10.13140/RG.2.2.10226.06081
+hx_mao (2026). *Plate Kinetics Analysis* (Version 3.20.0) [Computer software]. https://doi.org/10.13140/RG.2.2.10226.06081
 
 The DOI was registered with version 3.5.1: [ResearchGate software record](https://www.researchgate.net/publication/417781156_Plate_Kinetics_Analysis_v351_A_Browser-Based_Tool_for_96-_and_384-Well_Kinetic_Data) · [Fixed v3.5.1 release](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.5.1).
 Machine-readable citation metadata is in [`CITATION.cff`](CITATION.cff).
@@ -109,6 +109,7 @@ When you report an issue, please give the version, the browser and the steps to 
 - **3.16** – cross table follows the selected spread mode (mean ± SD / SEM / CV% / median) and chosen parameter columns, and exports separate mean and SD columns to copy/CSV.
 - **3.17** – plate layout export on its own (SVG/PNG/PDF/Excel with brackets), PDF report in one step, continuous splice curves, a better notes editor.
 - **3.18** – PDF layout and proportions, seven heat-map palettes (reversible), the Name column hidden by default, statistics and the cross table per grouping layer; a Windows desktop program (see below).
-- **3.19** – opens the experiment files (`.pk`) of Plate Kinetics Live; changing the group of grouped wells takes two steps (take off the old tick first), so a stray click never moves wells; questions before actions that replace or discard work (Clear labels, Reset to defaults, closing a dataset, leaving a dialog with content) and undo that says what it undoes; exports keep to the wells and layers chosen (cross table with a "not grouped" column and n, a sheet of layer combinations); CSV cells that would run as formulas are protected; a project of a newer format is refused.
+- **3.19** – opens the experiment files of Plate Kinetics Live; changing the group of grouped wells takes two steps (take off the old tick first), so a stray click never moves wells; questions before actions that replace or discard work (Clear labels, Reset to defaults, closing a dataset, leaving a dialog with content) and undo that says what it undoes; exports keep to the wells and layers chosen (cross table with a "not grouped" column and n, a sheet of layer combinations); CSV cells that would run as formulas are protected; a project of a newer format is refused.
+- **3.20** – one file type, `.pkd`: projects (README.txt and project.json, a zip) and the experiment files of Plate Kinetics Live, whose analysis is saved back into them when one is opened alone; datasets in a side bar (drag to sort, open or closed) and the analysis settings at the top; new plate layouts - a plate without data to name and group, several grouping layers too, then import the data into it, save it to the layouts or export it - and saved layouts keep every grouping layer.
 
 </details>
