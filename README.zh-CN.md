@@ -2,18 +2,18 @@
 
 [English](README.md) · **中文**
 
-**版本 3.20.0** · hx_mao · MIT 许可
+**版本 3.22.0** · hx_mao · MIT 许可
 
 分析 96 孔和 384 孔板的动力学曲线：导入仪器文件和表格，给孔分组（需要时可以分好几层），计算起峰时间、T50 等曲线参数，
 用统计检验比较各组，导出图片、表格和报告。整个程序就是一个 HTML 文件，在浏览器里运行，也能离线使用，还有 Windows 桌面版。
 
-**[打开在线版](https://tools.fow.mobi/kinetics/)** · **[下载 v3.20.0](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.20.0)** · **[反馈问题](https://github.com/hengxu2010/plate-kinetics-analysis/issues)**
+**[打开在线版](https://tools.fow.mobi/kinetics/)** · **[下载 v3.22.0](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.22.0)** · **[反馈问题](https://github.com/hengxu2010/plate-kinetics-analysis/issues)**
 
 ## 下载
 
-| 文件（[发布版 v3.20.0](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.20.0)） | 是什么 |
+| 文件（[发布版 v3.22.0](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.22.0)） | 是什么 |
 | --- | --- |
-| `PlateKineticsAnalysis_v3.20.0.html` | 整个程序，一个 HTML 文件：用较新的电脑浏览器打开即可，也能离线用。本仓库里的 `PlateKineticsAnalysis.html` 就是它。 |
+| `PlateKineticsAnalysis_v3.22.0.html` | 整个程序，一个 HTML 文件：用较新的电脑浏览器打开即可，也能离线用。本仓库里的 `PlateKineticsAnalysis.html` 就是它。 |
 | `PlateKineticsAnalysis-Setup.exe` | Windows 桌面版（安装包）。能打开 `.pkd` 文件（项目，以及 Plate Kinetics Live 的实验文件）和以前的项目文件（`.json`、`.pkproj`）；会到本仓库检查更新，只安装和 `SHA256SUMS.txt` 校验一致的版本。 |
 | `PlateKineticsAnalysis-portable.zip` | 同一个桌面版，免安装 |
 | `SHA256SUMS.txt` | 以上文件的 SHA-256 校验码 |
@@ -65,7 +65,7 @@
 
 ## 快速上手
 
-1. 打开 [在线版](https://tools.fow.mobi/kinetics/)，或从 [发布版](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.20.0) 下载 `PlateKineticsAnalysis_v3.20.0.html`，用较新的电脑浏览器打开（Windows 上也可以装桌面版）。
+1. 打开 [在线版](https://tools.fow.mobi/kinetics/)，或从 [发布版](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.22.0) 下载 `PlateKineticsAnalysis_v3.22.0.html`，用较新的电脑浏览器打开（Windows 上也可以装桌面版）。
 2. 点 **导入数据**，选择仪器导出的文件或表格。
 3. 在预览里核对识别出的数据块、通道、孔位和时间单位。文件里只有循环数、没有采样时间时，填上真实的读数间隔。
 4. 给孔命名、分组，检查排除的孔，选好分析设置。
@@ -79,7 +79,7 @@
 
 ## 引用
 
-hx_mao (2026). *Plate Kinetics Analysis* (Version 3.20.0) [Computer software]. https://doi.org/10.13140/RG.2.2.10226.06081
+hx_mao (2026). *Plate Kinetics Analysis* (Version 3.22.0) [Computer software]. https://doi.org/10.13140/RG.2.2.10226.06081
 
 DOI 是在 3.5.1 版时登记的：[ResearchGate 软件记录](https://www.researchgate.net/publication/417781156_Plate_Kinetics_Analysis_v351_A_Browser-Based_Tool_for_96-_and_384-Well_Kinetic_Data) · [固定的 v3.5.1 发布版](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.5.1)。
 机器可读的引用信息见 [`CITATION.cff`](CITATION.cff)。
@@ -93,6 +93,6 @@ DOI 是在 3.5.1 版时登记的：[ResearchGate 软件记录](https://www.resea
 <details>
 <summary>3.5.1 以后的版本变化</summary>
 
-3.6 分析设置改为从顶栏展开的一条；3.7 快速分组、点左上角版本号可把程序存成一个 HTML 文件离线使用；3.8 可拖动的阈值线和截止线、参数标注可选、实验备注；3.9.0 分析设置“所有实验统一 / 每个实验单独”；3.9.1 修正导入识别、统计说明、导出图中的阈值线和截止线、自动保存等约二十处问题；3.10 读文件更可靠、孔板框线、一次选几个组、点行号列号选孔、曲线图可选宽或正方、导出注明来源；3.11 拼接：把同一块板的两个数据集按孔位接成一个新数据集；3.12 保存写回同一文件、另存为、未保存标记“●”、单独保存单个实验；3.13 多层分组（最多 6 层，展开/叠加、组合曲线与交叉表、每层独立框线与配色）和孔板布局复用；3.15 选孔视觉减淡、每层默认 6 个预设分组勾选赋组、顶部固定添加预设组按钮、四边多轨道外置标注与分半板支持、迷你孔板单层/叠加/分拆视图、数据比较叠层细分、项目追加/替换打开、拼接点与时间窗阴影显示开关；3.16 交叉表跟随「显示」（均值 ± SD / SEM / CV% / 中位数）与「显示列…」勾选的全部参数，复制与导出 CSV 拆为独立均值与 SD 列；3.17 单独导出孔板布局（SVG/PNG/PDF/Excel 带括号标注）、一步生成 PDF 报告、拼接曲线连续显示、实验备注编辑器；3.18 PDF 版式、7 种热图配色（可反转）、名称列默认隐藏、按分组层的统计与交叉表，以及 Windows 桌面版；3.19 可以打开 Plate Kinetics Live 的实验文件；已分组的孔要换组须先去掉原来的 ✓，误点不会把孔挪走；清除标注、恢复默认、关闭数据集、关掉有内容的对话框之前先问，撤销会说明撤销了什么；导出严格按所选的孔和分组层（交叉表加“未分组”列和 n、分组组合表）；CSV 里会被当成公式的文字加了保护；更新版本保存的项目文件会被拒绝；3.20 统一成一种文件 `.pkd`（项目和 Plate Kinetics Live 的实验文件，单独打开一个实验时分析存回这个文件），数据集放到左侧栏（可拖动排序、打开收起），分析设置在顶部，可以新建孔板排版（在没有数据的孔板上命名、分组、多层叠加，再导入数据、存进布局库或导出打印），布局库保存所有分组层。
+3.6 分析设置改为从顶栏展开的一条；3.7 快速分组、点左上角版本号可把程序存成一个 HTML 文件离线使用；3.8 可拖动的阈值线和截止线、参数标注可选、实验备注；3.9.0 分析设置“所有实验统一 / 每个实验单独”；3.9.1 修正导入识别、统计说明、导出图中的阈值线和截止线、自动保存等约二十处问题；3.10 读文件更可靠、孔板框线、一次选几个组、点行号列号选孔、曲线图可选宽或正方、导出注明来源；3.11 拼接：把同一块板的两个数据集按孔位接成一个新数据集；3.12 保存写回同一文件、另存为、未保存标记“●”、单独保存单个实验；3.13 多层分组（最多 6 层，展开/叠加、组合曲线与交叉表、每层独立框线与配色）和孔板布局复用；3.15 选孔视觉减淡、每层默认 6 个预设分组勾选赋组、顶部固定添加预设组按钮、四边多轨道外置标注与分半板支持、迷你孔板单层/叠加/分拆视图、数据比较叠层细分、项目追加/替换打开、拼接点与时间窗阴影显示开关；3.16 交叉表跟随「显示」（均值 ± SD / SEM / CV% / 中位数）与「显示列…」勾选的全部参数，复制与导出 CSV 拆为独立均值与 SD 列；3.17 单独导出孔板布局（SVG/PNG/PDF/Excel 带括号标注）、一步生成 PDF 报告、拼接曲线连续显示、实验备注编辑器；3.18 PDF 版式、7 种热图配色（可反转）、名称列默认隐藏、按分组层的统计与交叉表，以及 Windows 桌面版；3.19 可以打开 Plate Kinetics Live 的实验文件；已分组的孔要换组须先去掉原来的 ✓，误点不会把孔挪走；清除标注、恢复默认、关闭数据集、关掉有内容的对话框之前先问，撤销会说明撤销了什么；导出严格按所选的孔和分组层（交叉表加“未分组”列和 n、分组组合表）；CSV 里会被当成公式的文字加了保护；更新版本保存的项目文件会被拒绝；3.20 统一成一种文件 `.pkd`（项目和 Plate Kinetics Live 的实验文件，单独打开一个实验时分析存回这个文件），数据集放到左侧栏（可拖动排序、打开收起），分析设置在顶部，可以新建孔板排版（在没有数据的孔板上命名、分组、多层叠加，再导入数据、存进布局库或导出打印），布局库保存所有分组层；3.21 选孔可跳过没数据的孔，“只显示有数据的范围”只画 384 孔板上有数据的那一块（不会比整块孔板高），保存按钮显示是否都已保存，全部布局一次导出、导入，一键关闭全部或其他数据集，页面和程序用同一个版本号；3.22 保存只存当前数据集所在的文件，旁边的箭头里有另存为、全部保存、全部存成一个项目文件，列表里有没存内容的数据集前面显示圆点，不会用项目覆盖实验文件。
 
 </details>

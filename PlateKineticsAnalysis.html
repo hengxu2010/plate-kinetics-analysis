@@ -27,7 +27,7 @@
 <meta name="description" content="Plate Kinetics Analysis: kinetic curves from 96- and 384-well plates. Import with automatic layout recognition, grouping, curve parameters, statistics, figures and reports. Runs in the browser, online or offline.">
 <meta name="author" content="hx_mao">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%23077682'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='7' cy='9' r='2.7' fill-opacity='.45'/%3E%3Ccircle cx='13' cy='9' r='2.7' fill-opacity='.45'/%3E%3Ccircle cx='19' cy='9' r='2.7'/%3E%3Ccircle cx='7' cy='17' r='2.7' fill-opacity='.45'/%3E%3Ccircle cx='13' cy='17' r='2.7'/%3E%3Ccircle cx='19' cy='17' r='2.7' fill-opacity='.45'/%3E%3C/g%3E%3C/svg%3E">
-<title>孔板动力学分析 · v3.20.0</title>
+<title>孔板动力学分析 · v3.22.0</title>
 <script>
 /* A light / dark choice made in this browser is applied before the first paint (the rest lives at the end of the page). */
 try { var pkUi = JSON.parse(localStorage.getItem('pk.ui.v1') || 'null'); if (pkUi && (pkUi.theme === 'light' || pkUi.theme === 'dark')) document.documentElement.setAttribute('data-theme', pkUi.theme); } catch (e) { /* storage unavailable */ }
@@ -47,8 +47,8 @@ try { var pkUi = JSON.parse(localStorage.getItem('pk.ui.v1') || 'null'); if (pkU
   setTimeout(function () { root.className = root.className.replace(/\s*\bpk-wait\b/, ''); }, 3000);
 })();
 </script>
-<meta name="application-version" content="v3.20.0">
-<meta name="application-build" content="pk-v3-20-0-ddcba0ad170e">
+<meta name="application-version" content="v3.22.0">
+<meta name="application-build" content="pk-v3-22-0-c4c3792669c3">
 <style>
 :root {
   /* Layout idea: inputs on the left (plate, groups, settings), outputs on the right (curves, results).
@@ -200,6 +200,17 @@ h1, h2, h3 { text-wrap: balance; }
 .save-split #btnSave { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .save-split .save-more { width: 22px; padding: 0; margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; color: var(--ink-2); }
 .save-split .save-more svg { width: 12px; height: 12px; }
+/* Save says where the work is: highlighted while there are changes that are not in the file, "Saved ✓" when all of it is */
+#btnSave .l-saved { display: none; }
+#btnSave.is-saved .l-saved { display: inline; }
+#btnSave.is-saved .l-narrow, #btnSave.is-saved .l-wide { display: none !important; }
+#btnSave.is-saved { color: var(--ink-2); }
+.save-split.need-save #btnSave, .save-split.need-save .save-more { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.save-split.need-save #btnSave:hover, .save-split.need-save .save-more:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+.save-split.need-save #btnSave::before, .btn.need-save::before { content: '●'; margin-right: 5px; font-size: 9px; line-height: 1; }
+.btn.need-save:not(.primary) { border-color: var(--accent); color: var(--accent-strong); box-shadow: inset 0 0 0 1px var(--accent); }
+@keyframes pk-saved { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+#btnSave.just-saved { animation: pk-saved 0.9s ease-out; }
 .save-split #btnSave[hidden] + .save-more { display: none; }
 .pop.save-menu .mi { display: flex; align-items: baseline; gap: 14px; }
 .pop.save-menu .kb { margin-left: auto; font: 11px var(--font-mono); color: var(--muted); }
@@ -207,6 +218,9 @@ h1, h2, h3 { text-wrap: balance; }
 .proj-name .nm { overflow: hidden; text-overflow: ellipsis; }
 .proj-name .dot { flex: none; color: var(--warn); font-size: 11px; }
 .proj-name.dirty .nm { color: var(--ink); }
+.proj-name .nf { flex: none; color: var(--muted); font-size: 11.5px; }
+/* a dataset that holds something that is in no file: "●" before its name (the top tabs, the side bar, the programs' list) */
+.ds-tab.unsaved .nm::before { content: "●"; color: var(--warn); font-size: 9px; margin-right: 4px; vertical-align: 1px; }
 /* grouping sets: the parts a copy takes; plate layouts: the "Layouts" menu and its dialogs */
 .pop.set-pop { width: 310px; }
 .set-lab { margin: 10px 0 6px; font-size: 12px; color: var(--muted); }
@@ -512,13 +526,13 @@ body.ds-side-on.ds-rail > .topbar { margin-left: calc(-1 * var(--rail-w)); }
 .ds-side-btn svg { width: 16px; height: 16px; }
 .ds-side .ds-tabs { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; overflow-x: hidden; overflow-y: auto; padding: 6px; scrollbar-width: thin; }
 .ds-side .ds-tab, .ds-side .ds-tabs.measure .ds-tab {
-  flex: none; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 0;
-  height: auto; min-width: 0; max-width: none; padding: 7px 4px 7px 2px; border-color: transparent; background: transparent; position: relative;
+  flex: none; display: grid; grid-template-columns: auto 24px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; align-content: center; gap: 0;
+  height: 62px; min-width: 0; max-width: none; padding: 6px 4px 6px 2px; border-color: transparent; background: transparent; position: relative;
 }
 .ds-side .ds-tab:hover { background: var(--surface-2); border-color: transparent; }
 .ds-side .ds-tab.on { background: var(--accent-wash-2); border-color: transparent; }
 .ds-side .ds-tab .grip {
-  grid-column: 1; grid-row: 1 / span 3; align-self: stretch; width: 14px; margin-right: 2px; display: grid; place-items: center;
+  grid-column: 1; grid-row: 1 / span 2; align-self: stretch; width: 14px; margin-right: 2px; display: grid; place-items: center;
   color: var(--muted); cursor: grab; opacity: 0; touch-action: none; border-radius: 4px;
 }
 .ds-side .ds-tab .grip svg { width: 8px; height: 14px; }
@@ -529,20 +543,25 @@ body.ds-side-on.ds-rail > .topbar { margin-left: calc(-1 * var(--rail-w)); }
 .ds-side .ds-tab.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
 .ds-side .ds-tab.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
 .ds-side .ds-tab .nb { grid-column: 2; grid-row: 1; align-self: start; margin: 0 4px 0 0; }
-.ds-side .ds-tab .nm { grid-column: 3; grid-row: 1; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.ds-side .ds-tab .nm { grid-column: 3; grid-row: 1; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ds-side .ds-tab.on .nm { color: var(--accent-strong); font-weight: 600; }
-.ds-side .ds-tab .meta, .ds-side .ds-tabs.tight .ds-tab .meta { grid-column: 3; grid-row: 2; display: block; margin-top: 2px; font-size: 10.5px; }
-.ds-side .ds-tab .demo, .ds-side .ds-tabs.tight .ds-tab .demo { grid-column: 3; grid-row: 3; display: inline-block; justify-self: start; margin-top: 3px; }
+.ds-side .ds-tab .meta, .ds-side .ds-tabs.tight .ds-tab .meta { grid-column: 3; grid-row: 2; justify-self: start; display: block; margin-top: 3px; font-size: 10.5px; }
+/* (its tags on the line of its size, at the right: every row the same height) */
+.ds-side .ds-tab .demo, .ds-side .ds-tabs.tight .ds-tab .demo { grid-column: 3; grid-row: 2; display: inline-block; justify-self: end; margin: 3px 0 0 6px;
+  max-width: calc(100% - 56px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-side .ds-tab .x { grid-column: 4; grid-row: 1 / span 2; margin-left: 4px; opacity: 0; }
 .ds-side .ds-tab:hover .x, .ds-side .ds-tab.on .x, .ds-side .ds-tab .x:focus-visible { opacity: 1; }
 .ds-side .ds-tab input { grid-column: 3; grid-row: 1; width: 100% !important; }
 .ds-side .ds-tab .mb { grid-column: 4; grid-row: 2; margin: 2px 0 0 4px; }
 .ds-side .ds-tab .mb ~ .x { grid-row: 1; }
 .ds-side-foot { flex: none; padding: 8px 12px 10px; font-size: 11px; line-height: 1.4; color: var(--muted); border-top: 1px solid var(--hair); }
+.ds-names { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; color: var(--ink-2); }
+.ds-names[hidden], .ds-side-hint[hidden] { display: none; }
+.ds-names:not([hidden]) + .ds-side-hint { margin-top: 8px; }
 /* closed: a narrow rail with the button that opens the list and how many datasets there are */
 .ds-side.rail { width: var(--rail-w); }
 .ds-side.rail .ds-side-head { flex-direction: column; padding: 8px 0; border-bottom: 0; }
-.ds-side.rail :is(.ds-side-title, .ds-side-add, .ds-tabs, .ds-side-foot) { display: none; }
+.ds-side.rail :is(.ds-side-title, .ds-side-add, .ds-side-more, .ds-tabs, .ds-side-foot) { display: none; }
 .ds-side.rail .ds-side-tg svg { transform: scaleX(-1); }
 /* a narrow window: the open list lies over the page */
 @media (max-width: 900px) {
@@ -550,12 +569,14 @@ body.ds-side-on.ds-rail > .topbar { margin-left: calc(-1 * var(--rail-w)); }
   body.ds-side-on:not(.ds-rail) > .topbar { margin-left: calc(-1 * var(--rail-w)); }
   .ds-side:not(.rail) { box-shadow: 0 10px 34px rgba(0, 0, 0, .22); }
 }
-html.saa-mode-shell #dsSide, html.saa-mode-shell #btnSettings { display: none !important; }
+html.saa-mode-shell #dsSide { display: none !important; }
 /* a plate layout (no measurement data): the plate and the groups as ever, a card in place of the curves and results */
 body.layout-ds #chartCard, body.layout-ds #resultsCard, body.layout-ds #plateMode { display: none !important; }
 #layoutCard .lay-card { padding: 4px 18px 18px; }
 #layoutCard .lay-card > p { margin: 0 0 12px; color: var(--ink-2); line-height: 1.6; }
-#layoutCard .lay-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+#layoutCard .lay-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+#layoutCard .lay-state { font-size: 12px; color: var(--muted); }
+#layoutCard .lay-state[data-state="changed"], #layoutCard .lay-state[data-state="new"] { color: var(--accent-strong); }
 #layoutCard .lay-steps { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 12.5px; line-height: 1.65; }
 #layoutCard .lay-steps b { color: var(--ink); font-weight: 600; }
 .ds-tab .demo.lay { background: var(--accent-soft, rgba(37, 99, 235, .12)); color: var(--accent); }
@@ -666,6 +687,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); margi
 /* 384 wells as a heat map: the value is written into the well while the wells are wide enough for it (fitPlate) */
 .plate.p384.vals .well .wv { display: grid; font: 600 var(--wv, 8px)/1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .plate-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; min-height: 22px; color: var(--muted); font-size: 11.5px; }
+/* the switches under the plate: "Skip empty wells", "Data range only" */
+.plate-opts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.plate-opts[hidden] { display: none; }
 .ramp { width: 150px; height: 8px; border-radius: 3px; }
 .plate-foot .mono { font-size: 11px; }
 .plate-foot .inwells { display: none; }
@@ -1153,7 +1177,7 @@ html.pk-wait body { visibility: hidden; }
       <circle cx="7" cy="17" r="2.6" fill="currentColor" fill-opacity=".22"/><circle cx="13" cy="17" r="2.6" fill="var(--accent)" fill-opacity=".55"/><circle cx="19" cy="17" r="2.6" fill="currentColor" fill-opacity=".22"/>
     </svg>
     <div class="brand-copy">
-      <div class="brand-name"><span>Plate Kinetics Analysis</span><span class="brand-author" translate="no">by hx_mao</span><span class="brand-version" id="brandVersion" role="button" tabindex="0" translate="no" aria-label="Version v3.20.0">v3.20.0</span></div>
+      <div class="brand-name"><span>Plate Kinetics Analysis</span><span class="brand-author" translate="no">by hx_mao</span><span class="brand-version" id="brandVersion" role="button" tabindex="0" translate="no" aria-label="Version v3.22.0">v3.22.0</span></div>
       <div class="brand-sub">PLATE KINETICS · 96 / 384</div>
     </div>
   </div>
@@ -1165,7 +1189,7 @@ html.pk-wait body { visibility: hidden; }
     <button class="btn" id="btnImport" type="button">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3 3-3M2.5 11v2.5h11V11"/></svg>Import data</button>
     <button class="btn" id="btnOpen" type="button" title="Open a saved project file (.json)"><span class="l-narrow">Open</span><span class="l-wide">Open project</span></button>
-    <span class="save-split"><button class="btn" id="btnSave" type="button" title="Save the data, names, groups and settings as a project file (Ctrl+S)"><span class="l-narrow">Save</span><span class="l-wide">Save project</span></button><button class="btn save-more" id="btnSaveMore" type="button" title="Save as… (Ctrl+Shift+S)" aria-label="More ways to save" aria-haspopup="menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button></span>
+    <span class="save-split"><button class="btn" id="btnSave" type="button" title="Save this dataset into its file (Ctrl+S); the arrow: Save as…, Save all"><span class="l-narrow">Save</span><span class="l-wide">Save</span><span class="l-saved">Saved ✓</span></button><button class="btn save-more" id="btnSaveMore" type="button" title="Save as…, Save all, Save all in one project file…" aria-label="More ways to save" aria-haspopup="menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button></span>
     <button class="btn" id="btnShare" type="button">Share</button>
     <button class="btn primary" id="btnExport" type="button">Export data…</button>
     <button class="btn fold" id="btnOffline" type="button" title="Download the whole app (one HTML file) for offline use" aria-label="Download app" aria-haspopup="dialog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5v-6h11v6M1.5 12.5h13M8 5v4.6m0 0L6.2 7.8M8 9.6l1.8-1.8"/></svg><span class="l-wide">Download app</span></button>
@@ -1181,10 +1205,14 @@ html.pk-wait body { visibility: hidden; }
     <button class="ds-side-btn ds-side-tg" id="dsSideToggle" type="button" aria-expanded="true" aria-controls="dsTabs" title="Hide the list of datasets" aria-label="Hide the list of datasets"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11M10.8 6.3 9.1 8l1.7 1.7"/></svg></button>
     <span class="ds-side-title">Datasets</span><span class="count" id="dsSideCount" translate="no"></span>
     <span class="spacer"></span>
+    <button class="ds-side-btn ds-side-more" id="dsSideMore" type="button" title="Close all datasets, or all but the one in view" aria-label="More" aria-haspopup="menu"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg></button>
     <button class="ds-side-btn ds-side-add" id="dsSideAdd" type="button" title="Import data" aria-label="Import data"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg></button>
   </div>
   <nav class="ds-tabs" id="dsTabs" aria-label="Loaded datasets"></nav>
-  <div class="ds-side-foot" id="dsSideFoot">Drag a row by its grip to change the order</div>
+  <div class="ds-side-foot" id="dsSideFoot">
+    <div class="ds-names" id="dsNames" hidden title="A dataset that came alone in its own file: named after the file, or as the file names it inside"><span>Dataset names</span><div class="seg sm" role="group" aria-label="Dataset names"><button type="button" data-dsn="file">File name</button><button type="button" data-dsn="inner">Name in the file</button></div></div>
+    <div class="ds-side-hint" id="dsSideHint">Drag a row by its grip to change the order</div>
+  </div>
 </aside>
 <div class="notice" id="notice" hidden></div>
 <main class="workspace" id="workspace">
@@ -1294,6 +1322,7 @@ html.pk-wait body { visibility: hidden; }
       <div class="plate-bar" id="plateBar" hidden></div>
       <div class="card-body">
         <div class="plate-wrap" id="plateWrap"><div class="plate" id="plate" tabindex="0" role="grid" aria-label="Plate: click or drag to select wells; click a row or column header to select it"></div><svg class="plate-blocks-svg" id="plateBlocksSvg" aria-hidden="true"></svg><svg class="plate-frames" id="plateFrames" aria-hidden="true"></svg><div class="plate-blocks" id="plateBlocks"></div><div class="split-plates" id="splitPlates" hidden></div></div>
+        <div class="plate-opts" id="plateOpts" hidden></div>
         <div class="plate-foot" id="plateFoot"></div>
       </div>
     </section>
@@ -1355,6 +1384,7 @@ html.pk-wait body { visibility: hidden; }
           <button class="btn primary" type="button" data-lc="import">Import data into this layout…</button>
           <button class="btn" type="button" data-lc="save">Save to layouts…</button>
           <button class="btn" type="button" data-lc="export">Export the layout…</button>
+          <span class="lay-state" id="layState" role="status"></span>
         </div>
         <ul class="lay-steps">
           <li><b>Import data into this layout</b>: the data get its names, groups, colours, frames and excluded wells, and take its place.</li>
@@ -2640,6 +2670,9 @@ const LOCALES = {
       'Save the layout': '保存排版',
       'No measurement data yet?': '还没有测量数据？',
       'Name and group the wells first, import the data later.': '先给孔命名、分组，以后再导入数据。',
+      'Dataset names': '数据集名称',
+      'Name in the file': '文件里的名称',
+      'A dataset that came alone in its own file: named after the file, or as the file names it inside': '单独存在一个文件里的数据集：用文件名，或用文件里存的名称',
       'Plate Kinetics file': 'Plate Kinetics 文件',
       'This experiment file is in the data folder of an instrument program, which writes it: save the analysis as a new file': '这个实验文件在仪器程序的数据文件夹里，由仪器程序负责写入：请把分析另存为一个新文件',
       'An experiment file: Save writes the analysis into it (the measured data are not changed)': '实验文件：保存时把分析写进这个文件（测得的数据不会改动）',
@@ -3794,7 +3827,6 @@ const LOCALES = {
       'Retry': '重试',
       'Download page': '打开下载页',
       'Checking for updates…': '正在检查更新…',
-      'Save and update': '保存并更新',
       'Update without saving': '不保存，直接更新',
       'The program closes to install the update. “{0}” has changes that are not saved.': '安装更新时程序会关闭。“{0}”还有未保存的改动。',
       'Check for updates automatically at start': '启动时自动检查更新',
@@ -4205,7 +4237,6 @@ const LOCALES = {
       'Save as… (Ctrl+Shift+S)': '另存为…（Ctrl+Shift+S）',
       'More ways to save': '更多保存方式',
       'Save as…': '另存为…',
-      'Save this dataset…': '单独保存这个实验…',
       'Unsaved changes': '有未保存的改动',
       '“{0}” has changes that are not saved. Save them before opening another project?': '“{0}”有还没保存的改动。打开另一个项目之前要先保存吗？',
       'Do not save': '不保存',
@@ -4549,6 +4580,65 @@ const LOCALES = {
       'Show or hide dashed vertical lines at splice points on the chart': '显示或隐藏曲线图上的拼接点虚线',
       'Time window shading': '时间窗口阴影',
       'Chart overlays': '辅助线与显示',
+      'not in a file yet': '还没存成文件',
+      'This dataset is in no file yet: Save asks where to keep it': '这个数据集还没存成文件：按“保存”会问存到哪里',
+      'Save this dataset into its file (Ctrl+S); the arrow: Save as…, Save all': '把这个数据集存进它的文件（Ctrl+S）；旁边的箭头：另存为、全部保存',
+      'Save this dataset into its file (Ctrl+S). This browser downloads a new file at every save.': '把这个数据集存进它的文件（Ctrl+S）。这个浏览器每次保存都会下载一个新文件。',
+      'Save as…, Save all, Save all in one project file…': '另存为、全部保存、全部存成一个项目文件',
+      '“{0}” is the file of other datasets that are open: choose another name': '“{0}”是另外几个已打开的数据集的文件：请换一个名字',
+      '“{0}” is an experiment file: a project is never saved over it. Choose another name.': '“{0}”是实验文件，不会用项目覆盖它。请换一个名字。',
+      'Not saved: the datasets are too large for one file ({0} MB). Save them in several files.': '没有保存：这些数据集太大，放不进一个文件（{0} MB）。请分成几个文件保存。',
+      'Saved {0:file}; the rest is not saved': '已保存 {0} 个文件，其余的没有保存',
+      'Everything is saved already': '全部都已经保存了',
+      'Saved {0:file}': '已保存 {0} 个文件',
+      'Save all': '全部保存',
+      'Save all in one project file…': '全部存成一个项目文件…',
+      'Save a copy of this dataset…': '把这个数据集另存一份…',
+      '{0} have changes that are not saved. Save them before opening another project?': '{0} 有没保存的改动。打开另一个项目前先保存吗？',
+      'Was every file downloaded and kept? Opening the other project replaces the datasets on this page.': '每个文件都下载并留好了吗？打开另一个项目会替换这一页上的数据集。',
+      'Everything is saved in its file.': '都已经存在各自的文件里。',
+      '{0} have changes that are not saved in a file.': '{0} 有改动还没存进文件。',
+      'Save and close': '保存后关闭',
+      'Were the files downloaded and kept? Closing removes the datasets from this page.': '文件都下载并留好了吗？关闭后这些数据集会从这一页上移除。',
+      '“{0}” was saved as a download only ({1}): whether the file was kept is not known.': '“{0}”只是以下载的方式保存过（{1}），不知道文件有没有留好。',
+      '“{0}” has changes that are not saved in a file (its experiment notes too).': '“{0}”有改动还没存进文件（实验备注也是）。',
+      '“{0}” has changes that are not saved in a file: names, groups and colours are lost when it is closed.': '“{0}”有改动还没存进文件：关闭后名称、分组和颜色都会丢失。',
+      'Was “{0}” downloaded and kept? Closing removes the dataset from this page.': '“{0}”下载并留好了吗？关闭后这个数据集会从这一页上移除。',
+      'The program closes to install the update. Some datasets have changes that are not saved.': '安装更新时程序会关闭。有些数据集还有没保存的改动。',
+      'Save all and update': '全部保存后更新',
+      'Ungrouped: {0:well}': '未分组：{0} 孔',
+      'All wells are grouped': '所有孔都已分组',
+      'shown: {0}–{1}': '显示 {0}–{1}',
+      'Dragging, a whole row or column, Shift and “Select all” take only the wells with data; a well clicked alone is taken as it is': '拖选、点整行或整列、Shift 和“全选”只选有数据的孔；单独点一个孔照样能选上',
+      'Skip empty wells': '跳过空孔',
+      'Show only the rows and columns that have data, with bigger wells. The screen only: the data, groups, exports and reports keep the whole plate': '只显示有数据的行和列，孔会变大。只改屏幕显示：数据、分组、导出和报告都还是整块板',
+      'Data range only': '只显示有数据的范围',
+      'Saved ✓': '已保存 ✓',
+      'Changes not saved yet: Save puts them into the file (Ctrl+S)': '有改动还没保存：点“保存”写进文件（Ctrl+S）',
+      'All changes are saved (Ctrl+S saves again)': '改动都已保存（Ctrl+S 可以再存一次）',
+      'Saved to the layouts ✓': '已保存到布局 ✓',
+      'Changes not saved to the layouts yet': '有改动还没保存到布局',
+      'Not in the layouts yet': '还没保存到布局',
+      'Export all layouts to a file…': '把全部布局导出成文件…',
+      'Import layouts from a file…': '从文件导入布局…',
+      'Layouts of the same name': '有同名的布局',
+      'A layout called “{0}” is there already. Replace it with the one in the file, or keep both?': '已经有一个叫“{0}”的布局。用文件里的替换它，还是两个都留着？',
+      '{0} layouts in the file have the names of layouts that are there already. Replace those, or keep both?': '文件里有 {0} 个布局和已有的布局同名。替换它们，还是都留着？',
+      'Keep both': '都留着',
+      'Close all datasets, or all but the one in view': '关闭全部数据集，或只留下当前这个',
+      'More': '更多',
+      'Closed {0:dataset}': '已关闭 {0} 个数据集',
+      'Close all {0:dataset}?': '关闭全部 {0} 个数据集？',
+      'Close {0:dataset} (all but the one in view)?': '关闭其他 {0} 个数据集（只留下当前这个）？',
+      'The project file keeps them until you save.': '项目文件里还有它们，直到你再次保存。',
+      'Close datasets': '关闭数据集',
+      '{0} have names, groups or notes that are not saved in a project file.': '{0} 有命名、分组或备注还没保存到项目文件里。',
+      '{0} have changes that are not saved to the experiment yet: they are lost.': '{0} 有改动还没保存到实验里，关闭后会丢失。',
+      'Close without saving': '不保存，直接关闭',
+      'Close anyway': '仍然关闭',
+      'Was “{0}” downloaded and kept? Closing removes the datasets from this page.': '“{0}”已经下载并保存好了吗？关闭会把这些数据集从页面上移走。',
+      'Close the other datasets': '关闭其他数据集',
+      'Close all datasets': '关闭全部数据集',
       'Add to current workspace (keep existing)': '添加到当前工作区（保留已有数据）',
       'Replace all current datasets': '替换当前全部数据集',
       'Added {0:dataset} from “{1}” (existing datasets kept)': '已从“{1}”添加 {0} 个数据集（原有数据已保留）',
@@ -8775,8 +8865,11 @@ function classifyLayerGeo(ds, M) {
 }
 /** Build outer margin grid cells for any set of tracks { left, right, top, bot } around a plate grid.
     Returns { nL, nR, nT, nB, C_RH, C_W0, R_CH, R_W0, colTpl, cells, rmw }. */
-function buildMarginGrid(ds, tracks, dark, big, mini) {
-  const { rows, cols } = ds.plate;
+function buildMarginGrid(ds, tracks, dark, big, mini, W) {
+  // (W: the part of the plate shown - plateWin; the runs of a track are cut to it, and placed from its first row and column)
+  W = W || { r0: 0, r1: ds.plate.rows - 1, c0: 0, c1: ds.plate.cols - 1, nr: ds.plate.rows, nc: ds.plate.cols, crop: false };
+  const rows = W.nr, cols = W.nc;
+  const runsIn = (v, lo, hi) => lineRuns(v).map(([a, b, g]) => [Math.max(a, lo), Math.min(b, hi), g]).filter(([a, b]) => a <= b).map(([a, b, g]) => [a, b, g, a - lo, b - lo]);
   const nL = tracks.left.length, nR = tracks.right.length, nT = tracks.top.length, nB = tracks.bot.length;
   // When no left track exists, top/bottom tracks get a slim caption row each so wells keep 100% width
   const capTop = nL === 0 && nT > 0, capBot = nL === 0 && nB > 0;
@@ -8784,7 +8877,7 @@ function buildMarginGrid(ds, tracks, dark, big, mini) {
   const C_RH = nL + 1, C_W0 = nL + 2;
   const R_CH = topRows + 1, R_W0 = topRows + 2;
   const rhW = mini ? (big ? '12px' : '15px') : (big ? '16px' : '20px');
-  const colTpl = [...tracks.left.map(() => 'fit-content(var(--rmw))'), rhW, `repeat(${cols}, minmax(0, 1fr))`, ...tracks.right.map(() => 'fit-content(var(--rmw))')].join(' ');
+  const colTpl = [...tracks.left.map(() => 'fit-content(var(--rmw))'), rhW, `repeat(${cols}, ${wellTrack(W)})`, ...tracks.right.map(() => 'fit-content(var(--rmw))')].join(' ');
   const sideN = nL + nR;
   const rmw = mini ? (big ? '46px' : '58px') : sideN >= 3 ? (big ? '58px' : '72px') : sideN === 2 ? (big ? '72px' : '88px') : (big ? '86px' : '112px');
   const cells = [];
@@ -8800,10 +8893,10 @@ function buildMarginGrid(ds, tracks, dark, big, mini) {
     const rCap = capTop ? 1 + ti * 2 : 0, rBr = capTop ? 2 + ti * 2 : 1 + ti;
     if (capTop) cells.push(headHtml(M, scope, ' top', `grid-row:${rCap};grid-column:1 / -1`));
     else cells.push(headHtml(M, scope, '', `grid-row:${rBr};grid-column:1 / ${C_W0}`));
-    for (const [a, b, g] of lineRuns(tr.v)) {
+    for (const [a, b, g, pa, pb] of runsIn(tr.v, W.c0, W.c1)) {
       const ids = g ? hids(M, w => w.c >= a && w.c <= b && w.r >= tr.b0 && w.r <= tr.b1 && M.of.get(w.id) === g) : '';
       const tip = g ? (scope ? `${scope}, ` : '') + (a === b ? L('Column {0}', a + 1) : L('Columns {0}–{1}', a + 1, b + 1)) + what(M, g) : '';
-      cells.push(`<div class="mgb${g ? '' : ' e'}" style="grid-row:${rBr};grid-column:${C_W0 + a} / ${C_W0 + b + 1}"${ids ? ` data-hids="${ids}" title="${esc(tip)}"` : ''} translate="no">${g ? label(g) : ''}</div>`);
+      cells.push(`<div class="mgb${g ? '' : ' e'}" style="grid-row:${rBr};grid-column:${C_W0 + pa} / ${C_W0 + pb + 1}"${ids ? ` data-hids="${ids}" title="${esc(tip)}"` : ''} translate="no">${g ? label(g) : ''}</div>`);
     }
   });
 
@@ -8811,10 +8904,10 @@ function buildMarginGrid(ds, tracks, dark, big, mini) {
   tracks.left.forEach((tr, li) => {
     const M = tr.M, scope = tr.scope || '', col = 1 + li;
     cells.push(headHtml(M, scope, '', `grid-row:${R_CH};grid-column:${col}`));
-    for (const [a, b, g] of lineRuns(tr.v)) {
+    for (const [a, b, g, pa, pb] of runsIn(tr.v, W.r0, W.r1)) {
       const ids = g ? hids(M, w => w.r >= a && w.r <= b && w.c >= tr.b0 && w.c <= tr.b1 && M.of.get(w.id) === g) : '';
       const tip = g ? (a === b ? L('Row {0}', C.LETTERS[a]) : L('Rows {0}–{1}', C.LETTERS[a], C.LETTERS[b])) + (scope ? ` (${scope})` : '') + what(M, g) : '';
-      cells.push(`<div class="mg${g && b > a ? ' run' : ''}" style="grid-row:${R_W0 + a} / ${R_W0 + b + 1};grid-column:${col}"${ids ? ` data-hids="${ids}" title="${esc(tip)}"` : ''} translate="no">${g ? label(g) : ''}</div>`);
+      cells.push(`<div class="mg${g && pb > pa ? ' run' : ''}" style="grid-row:${R_W0 + pa} / ${R_W0 + pb + 1};grid-column:${col}"${ids ? ` data-hids="${ids}" title="${esc(tip)}"` : ''} translate="no">${g ? label(g) : ''}</div>`);
     }
   });
 
@@ -8822,10 +8915,10 @@ function buildMarginGrid(ds, tracks, dark, big, mini) {
   tracks.right.forEach((tr, ri) => {
     const M = tr.M, scope = tr.scope || '', col = C_W0 + cols + ri;
     cells.push(headHtml(M, scope, ' right', `grid-row:${R_CH};grid-column:${col}`));
-    for (const [a, b, g] of lineRuns(tr.v)) {
+    for (const [a, b, g, pa, pb] of runsIn(tr.v, W.r0, W.r1)) {
       const ids = g ? hids(M, w => w.r >= a && w.r <= b && w.c >= tr.b0 && w.c <= tr.b1 && M.of.get(w.id) === g) : '';
       const tip = g ? (a === b ? L('Row {0}', C.LETTERS[a]) : L('Rows {0}–{1}', C.LETTERS[a], C.LETTERS[b])) + (scope ? ` (${scope})` : '') + what(M, g) : '';
-      cells.push(`<div class="mg right${g && b > a ? ' run' : ''}" style="grid-row:${R_W0 + a} / ${R_W0 + b + 1};grid-column:${col}"${ids ? ` data-hids="${ids}" title="${esc(tip)}"` : ''} translate="no">${g ? label(g) : ''}</div>`);
+      cells.push(`<div class="mg right${g && pb > pa ? ' run' : ''}" style="grid-row:${R_W0 + pa} / ${R_W0 + pb + 1};grid-column:${col}"${ids ? ` data-hids="${ids}" title="${esc(tip)}"` : ''} translate="no">${g ? label(g) : ''}</div>`);
     }
   });
 
@@ -8835,10 +8928,10 @@ function buildMarginGrid(ds, tracks, dark, big, mini) {
     const rBr = R_W0 + rows + bi * (capBot ? 2 : 1), rCap = capBot ? rBr + 1 : 0;
     if (capBot) cells.push(headHtml(M, scope, ' bot', `grid-row:${rCap};grid-column:1 / -1`));
     else cells.push(headHtml(M, scope, '', `grid-row:${rBr};grid-column:1 / ${C_W0}`));
-    for (const [a, b, g] of lineRuns(tr.v)) {
+    for (const [a, b, g, pa, pb] of runsIn(tr.v, W.c0, W.c1)) {
       const ids = g ? hids(M, w => w.c >= a && w.c <= b && w.r >= tr.b0 && w.r <= tr.b1 && M.of.get(w.id) === g) : '';
       const tip = g ? (scope ? `${scope}, ` : '') + (a === b ? L('Column {0}', a + 1) : L('Columns {0}–{1}', a + 1, b + 1)) + what(M, g) : '';
-      cells.push(`<div class="mgb bot${g ? '' : ' e'}" style="grid-row:${rBr};grid-column:${C_W0 + a} / ${C_W0 + b + 1}"${ids ? ` data-hids="${ids}" title="${esc(tip)}"` : ''} translate="no">${g ? label(g) : ''}</div>`);
+      cells.push(`<div class="mgb bot${g ? '' : ' e'}" style="grid-row:${rBr};grid-column:${C_W0 + pa} / ${C_W0 + pb + 1}"${ids ? ` data-hids="${ids}" title="${esc(tip)}"` : ''} translate="no">${g ? label(g) : ''}</div>`);
     }
   });
 
@@ -8848,7 +8941,7 @@ function buildMarginGrid(ds, tracks, dark, big, mini) {
 let CUR_PA = null;
 /** Compute full plate annotations for the current mode (Single or Stack, also supporting heat maps for outer margins). */
 function plateAnnot(ds, hk) {
-  const lv = lvOf(ds), stack = layerStack(ds), maps = layerMaps(ds), gs = ds.gs, dark = isDark(), big = ds.plate.cols > 12;
+  const W = plateWin(ds), lv = lvOf(ds), stack = layerStack(ds), maps = layerMaps(ds), gs = ds.gs, dark = isDark(), big = W.nc > 12;
   // (the active layer is always shown: a view saved before may have hidden it)
   const hidSet = new Set((lv.pHid || []).filter(id => !ds.sets[gs] || id !== ds.sets[gs].id));
   const visMaps = stack ? maps.filter(M => !hidSet.has(M.s.id)) : [maps[gs]];
@@ -8888,7 +8981,7 @@ function plateAnnot(ds, hk) {
       margPlace.set(M.si, { kind: 'blocks', full: true });
     }
   }
-  const mg = buildMarginGrid(ds, tracks, dark, big, false);
+  const mg = buildMarginGrid(ds, tracks, dark, big, false, W);
   const showStackInWell = stack && !hk;
   const oth = visMaps.filter(M => M.si !== gs);
   const sqL = showStackInWell ? oth.filter(M => layerValues(ds, M).length) : [];
@@ -8918,18 +9011,15 @@ function layerPlate(ds, hk) {
 function drawBlockOverlay() {
   const svg = $('#plateBlocksSvg'), box = $('#plateBlocks'), ds = curDS(), PA = CUR_PA;
   if (!svg || !box) return;
-  if (!ds || !PA || !PA.blockLayers.length || layerSplit(ds) || !wellEls.get(C.wellId(0, 0))) {
+  const P = ds && PA && PA.blockLayers.length && !layerSplit(ds) ? plateLines(ds) : null;
+  if (!P) {
     if (svg.firstChild) svg.textContent = '';
     if (box.firstChild) box.textContent = '';
     return;
   }
-  const { rows, cols } = ds.plate, at = (r, c) => wellEls.get(C.wellId(r, c)), dark = isDark(), big = cols > 12;
-  const xs = [], ys = [];
-  for (let c = 0; c < cols; c++) { const e = at(0, c); xs.push([e.offsetLeft, e.offsetLeft + e.offsetWidth]); }
-  for (let r = 0; r < rows; r++) { const e = at(r, 0); ys.push([e.offsetTop, e.offsetTop + e.offsetHeight]); }
-  const gx = cols > 1 ? xs[1][0] - xs[0][1] : 4, gy = rows > 1 ? ys[1][0] - ys[0][1] : 4;
-  const xb = c => (c <= 0 ? xs[0][0] - gx / 2 : c >= cols ? xs[cols - 1][1] + gx / 2 : (xs[c - 1][1] + xs[c][0]) / 2);
-  const yb = r => (r <= 0 ? ys[0][0] - gy / 2 : r >= rows ? ys[rows - 1][1] + gy / 2 : (ys[r - 1][1] + ys[r][0]) / 2);
+  const W = P.W, dark = isDark(), big = W.nc > 12, { xb, yb } = P;
+  // (the part of the plate shown: the edges and the badges of what lies outside it are not drawn)
+  const edgeIn = (m, r, c) => (m === 'h' ? r >= W.r0 && r <= W.r1 + 1 && c >= W.c0 && c <= W.c1 : r >= W.r0 && r <= W.r1 && c >= W.c0 && c <= W.c1 + 1);
   const n1 = x => x.toFixed(1), wrap = svg.parentElement;
   let paths = '';
   const tags = [], usedAnchors = new Map();
@@ -8941,15 +9031,17 @@ function drawBlockOverlay() {
       const edges = outlineEdges(ds, new Set(comp.ids));
       for (const [m, k] of edges) {
         const [r, c] = k.split(':').map(Number);
+        if (!edgeIn(m, r, c)) continue;
         if (m === 'h') addP(col, `M${n1(xb(c))} ${n1(yb(r))}H${n1(xb(c + 1))}`);
         else addP(col, `M${n1(xb(c))} ${n1(yb(r))}V${n1(yb(r + 1))}`);
       }
+      if (!inWin(W, { r: comp.anchorR, c: comp.anchorC })) continue;
       const akey = comp.anchorR + ':' + comp.anchorC;
       const slot = usedAnchors.get(akey) || 0;
       usedAnchors.set(akey, slot + 1);
-      const x = Math.max(2, xs[comp.anchorC][0] + 2);
-      const y = Math.max(1, ys[comp.anchorR][0] - 7 + slot * 16);
-      const maxW = Math.max(46, Math.min(150, xs[comp.c1][1] - xs[comp.anchorC][0] - 2));
+      const x = Math.max(2, P.x0(comp.anchorC) + 2);
+      const y = Math.max(1, P.y0(comp.anchorR) - 7 + slot * 16);
+      const maxW = Math.max(46, Math.min(150, P.x1(Math.min(comp.c1, W.c1)) - P.x0(comp.anchorC) - 2));
       const tip = `${bl.M.name} · ${gName(comp.g)} (${L('{0:well}', comp.ids.length)})`;
       tags.push(`<button class="btag" type="button" data-hids="${comp.ids.join(' ')}" style="left:${n1(x)}px;top:${n1(y)}px;max-width:${n1(maxW)}px;--c:${col}" title="${esc(tip)}" translate="no">${vqHtml(comp.g.color, dark)}<span>${esc(gName(comp.g))}</span></button>`);
     }
@@ -9251,18 +9343,13 @@ function layerFrameWidth(li, n, big, width) {
     middle of the gaps between the wells, in its own colours, the thickest; each later one a step further into its wells
     (into the smaller of the two parts of the plate a line parts, into both when they are as large), thinner, grey. */
 function drawLayerFrames(svg, ds) {
-  const { rows, cols } = ds.plate, at = (r, c) => wellEls.get(C.wellId(r, c)), dark = isDark();
-  if (!at(0, 0)) { svg.textContent = ''; return; }
-  const xs = [], ys = [];
-  for (let c = 0; c < cols; c++) { const e = at(0, c); xs.push([e.offsetLeft, e.offsetLeft + e.offsetWidth]); }
-  for (let r = 0; r < rows; r++) { const e = at(r, 0); ys.push([e.offsetTop, e.offsetTop + e.offsetHeight]); }
-  const gx = cols > 1 ? xs[1][0] - xs[0][1] : 4, gy = rows > 1 ? ys[1][0] - ys[0][1] : 4;
-  const xb = c => (c <= 0 ? xs[0][0] - gx / 2 : c >= cols ? xs[cols - 1][1] + gx / 2 : (xs[c - 1][1] + xs[c][0]) / 2);
-  const yb = r => (r <= 0 ? ys[0][0] - gy / 2 : r >= rows ? ys[rows - 1][1] + gy / 2 : (ys[r - 1][1] + ys[r][0]) / 2);
-  const list = framedLayers(ds), big = cols > 12, step = big ? 1.1 : 2.4, grey = MARK_INK[dark ? 'dark' : 'light'];
+  const P = plateLines(ds), dark = isDark();
+  if (!P) { svg.textContent = ''; return; }
+  const { xb, yb } = P;
+  const list = framedLayers(ds), big = P.W.nc > 12, step = big ? 1.1 : 2.4, grey = MARK_INK[dark ? 'dark' : 'light'];
   let out = '';
   list.forEach((si, li) => {
-    const fl = frameLines(ds, dark, si), sw = layerFrameWidth(li, list.length, big, fl.width);
+    const fl = winFrameLines(frameLines(ds, dark, si), P.W), sw = layerFrameWidth(li, list.length, big, fl.width);
     out += li ? insetFramePaths(ds.plate, fl, xb, yb, li * step, sw, grey) : centreFramePaths(ds.plate, fl, xb, yb, sw);
   });
   const box = svg.parentElement;
@@ -9980,9 +10067,9 @@ function setupLayers() {
       const hd = e.target.closest('.mp-hd');
       if (hd) {
         e.preventDefault();
-        if (hd.dataset.all) { selectIds(ds.sel.size === ds.order.length ? [] : ds.order, false); return; }
+        if (hd.dataset.all) { const all = pickWells(ds, ds.order); selectIds(all.length && all.every(id => ds.sel.has(id)) && ds.sel.size === all.length ? [] : all, false); return; }
         const axis = hd.dataset.row != null ? 'r' : 'c', idx = +(axis === 'r' ? hd.dataset.row : hd.dataset.col);
-        selectIds(ds.order.filter(id => ds.wells[id][axis] === idx), add);
+        selectIds(pickWells(ds, ds.order.filter(id => ds.wells[id][axis] === idx)), add);
         return;
       }
       const cell = e.target.closest('.mp-well');
@@ -9990,7 +10077,7 @@ function setupLayers() {
       e.preventDefault();
       const id = cell.dataset.w;
       if (e.shiftKey && ds.anchor) {
-        const rect = rectIds(ds, ds.anchor, id);
+        const all = rectIds(ds, ds.anchor, id), rect = all.length > 1 ? pickWells(ds, all) : all;
         ds.sel = add ? new Set([...ds.sel, ...rect]) : new Set(rect);
         ds.cursor = id;
         afterSel();
@@ -10010,8 +10097,8 @@ function setupLayers() {
         const n = document.elementFromPoint(e.clientX, e.clientY), cell = n && n.closest ? n.closest('.mp-well') : null;
         if (cell && cell.dataset.w !== mpDrag.last) {
           mpDrag.last = cell.dataset.w; mpDrag.moved = true;
-          const next = new Set(mpDrag.base);
-          for (const x of rectIds(ds, mpDrag.start, mpDrag.last)) next.add(x);
+          const next = new Set(mpDrag.base), rect = rectIds(ds, mpDrag.start, mpDrag.last);
+          for (const x of rect.length > 1 ? pickWells(ds, rect) : rect) next.add(x);
           ds.sel = next;
           updatePlateSel(); renderSelInfo();
         }
@@ -10306,8 +10393,7 @@ function flush() {
   document.body.classList.toggle('layout-ds', lay);          // (a plate layout: the card in place of the curves and results)
   if ($('#layoutCard')) {
     $('#layoutCard').hidden = !lay;
-    const sb = $('#layoutCard [data-lc="save"]');                // (one of the layouts: saved back there)
-    if (lay && sb) sb.textContent = ds.libId ? L('Save the layout') : L('Save to layouts…');
+    if (lay) layoutCardState(ds);
   }
   $('#btnSettings').disabled = !ds;
   try {
@@ -10524,6 +10610,8 @@ async function copyText(text) {
 function dateTag() { const d = new Date(); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); }
 
 /* ---------- about the app, and a copy of it for offline use ---------- */
+/** A version as it is shown: three parts ("3.21.1"; Windows' fourth part, when it is 0, is left out). */
+const shortVer = v => String(v || '').replace(/^(\d+\.\d+\.\d+)\.0$/, '$1');
 const APP = {
   version: (document.querySelector('meta[name="application-version"]') || {}).content || '',
   author: 'hx_mao',
@@ -10643,7 +10731,7 @@ function openAbout() {
       <p class="hint">${L('Version')} <span translate="no">${esc(APP.version)}</span> · ${L('Workbooks are read with SheetJS Community Edition 0.20.3 (Apache-2.0).')}</p>
       ${typeof DESK !== 'undefined' && DESK.active() && window.PKHost && window.PKHost.updater ? `<div class="about-upd">${typeof DESK.autoUpdate === 'boolean' ? `<label class="chk"><input type="checkbox" data-autoupd${DESK.autoUpdate ? ' checked' : ''}> ${esc(L('Check for updates automatically at start'))}</label>` : ''}<p class="hint">${esc(L('The check asks GitHub for the latest version number; no data are sent.'))}</p></div>` : ''}
     </div>`,
-    foot: `<span class="left" translate="no">${esc(typeof DESK !== 'undefined' && DESK.active() && window.PKHost && window.PKHost.standalone ? ('Plate Kinetics Analysis ' + (window.PKHost.version || APP.version)) : appFileName(APP.version))}</span>${typeof DESK !== 'undefined' && DESK.active() && window.PKHost && window.PKHost.updater ? `<button class="btn" type="button" data-upd>${esc(L('Check for updates'))}</button>` : ''}<button class="btn" type="button" data-cancel>${L('Close')}</button>${typeof DESK !== 'undefined' && DESK.active() && window.PKHost && window.PKHost.standalone ? '' : `<button class="btn primary" type="button" data-ok>${ICON.dl}${L('Download')}</button>`}`
+    foot: `<span class="left" translate="no">${esc(typeof DESK !== 'undefined' && DESK.active() && window.PKHost && window.PKHost.standalone ? ('Plate Kinetics Analysis ' + shortVer(window.PKHost.version || APP.version)) : appFileName(APP.version))}</span>${typeof DESK !== 'undefined' && DESK.active() && window.PKHost && window.PKHost.updater ? `<button class="btn" type="button" data-upd>${esc(L('Check for updates'))}</button>` : ''}<button class="btn" type="button" data-cancel>${L('Close')}</button>${typeof DESK !== 'undefined' && DESK.active() && window.PKHost && window.PKHost.standalone ? '' : `<button class="btn primary" type="button" data-ok>${ICON.dl}${L('Download')}</button>`}`
   });
   $('[data-cancel]', m.el).onclick = m.close;
   const updBtn = $('[data-upd]', m.el); if (updBtn) updBtn.onclick = () => { DESK.post({ cmd: 'checkUpdate', manual: true }); toast(L('Checking for updates…'), 2500); };
@@ -10842,15 +10930,9 @@ function drawFrames() {
   const svg = $('#plateFrames'), ds = curDS();
   if (!svg) return;
   if (ds && layerStack(ds) && lvOf(ds).allFr && otherFramed(ds) && !S.view.plateMode.startsWith('heat:')) { drawLayerFrames(svg, ds); return; }
-  const fl = ds && ds.frames ? frameLines(ds, isDark()) : null;
-  if (!fl || !(fl.h.size + fl.v.size) || !wellEls.get(C.wellId(0, 0))) { if (svg.firstChild) svg.textContent = ''; return; }
-  const { rows, cols } = ds.plate, at = (r, c) => wellEls.get(C.wellId(r, c));
-  const xs = [], ys = [];
-  for (let c = 0; c < cols; c++) { const e = at(0, c); xs.push([e.offsetLeft, e.offsetLeft + e.offsetWidth]); }
-  for (let r = 0; r < rows; r++) { const e = at(r, 0); ys.push([e.offsetTop, e.offsetTop + e.offsetHeight]); }
-  const gx = cols > 1 ? xs[1][0] - xs[0][1] : 4, gy = rows > 1 ? ys[1][0] - ys[0][1] : 4;
-  const xb = c => (c <= 0 ? xs[0][0] - gx / 2 : c >= cols ? xs[cols - 1][1] + gx / 2 : (xs[c - 1][1] + xs[c][0]) / 2);
-  const yb = r => (r <= 0 ? ys[0][0] - gy / 2 : r >= rows ? ys[rows - 1][1] + gy / 2 : (ys[r - 1][1] + ys[r][0]) / 2);
+  const P = ds && ds.frames ? plateLines(ds) : null, fl = P ? winFrameLines(frameLines(ds, isDark()), P.W) : null;
+  if (!fl || !(fl.h.size + fl.v.size)) { if (svg.firstChild) svg.textContent = ''; return; }
+  const { rows, cols } = ds.plate, { xb, yb } = P;
   const paths = new Map(), add = (col, d) => paths.set(col, (paths.get(col) || '') + d), n1 = x => x.toFixed(1);
   // a line runs on while the next stretch has the same colour
   for (let r = 0; r <= rows; r++) for (let c = 0; c < cols;) {
@@ -10869,7 +10951,7 @@ function drawFrames() {
     add(col, `M${n1(xb(c))} ${n1(yb(r))}V${n1(yb(e))}`);
     r = e;
   }
-  const big = cols > 12, sw = fl.width === 'thick' ? (big ? 2.6 : 3.6) : (big ? 1.7 : 2.3), box = svg.parentElement;
+  const big = P.W.nc > 12, sw = fl.width === 'thick' ? (big ? 2.6 : 3.6) : (big ? 1.7 : 2.3), box = svg.parentElement;
   svg.setAttribute('width', box.clientWidth);
   svg.setAttribute('height', box.clientHeight);
   svg.innerHTML = [...paths].map(([col, d]) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="square"/>`).join('');
@@ -11063,7 +11145,7 @@ function renderPlate() {
   const ds = curDS();
   renderPlateBar(ds);
   const { rows, cols } = ds.plate;
-  const big = cols > 12, dark = isDark();
+  const W = plateWin(ds), big = W.nc > 12, dark = isDark();      // (the part shown: as wide as a 96-well plate or less → the wells of a 96-well plate)
   const mode = ds.layout ? 'spark' : S.view.plateMode, res = ds.res || {};          // (a plate layout: names and groups)
   const hk = mode.startsWith('heat:') ? mode.slice(5) : null;
   const split = layerSplit(ds);
@@ -11074,7 +11156,9 @@ function renderPlate() {
   if (bBox) bBox.hidden = split;
   if (spEl) spEl.hidden = !split;
   const nData = dataWells(ds).length;
-  const head = (ds.layout ? L('{0}-well plate', rows * cols) : L('{0} wells · {1} with data', rows * cols, nData)) + layerPlateInfo(ds, hk);
+  renderPlateOpts(ds, split, nData);
+  const head = (ds.layout ? L('{0}-well plate', rows * cols) : L('{0} wells · {1} with data', rows * cols, nData))
+    + (W.crop && !split ? ' · ' + L('shown: {0}–{1}', C.wellId(W.r0, W.c0), C.wellId(W.r1, W.c1)) : '') + layerPlateInfo(ds, hk);
   if (ds.sets.length > 1) $('#plateInfo').innerHTML = headParts(head); else $('#plateInfo').textContent = head;
   fitHeads();
   $$('#plateFmt button').forEach(b => b.classList.toggle('on', +b.dataset.v === rows * cols));
@@ -11089,7 +11173,7 @@ function renderPlate() {
     return;
   }
   el.classList.toggle('p384', big);
-  el.style.setProperty('--cols', cols);
+  el.style.setProperty('--cols', W.nc);
   // the positive/negative view follows a line of the chart while it moves (or replays)
   const st = tbT(), pv = mode === 'call' && (TB.xOn || TB.yv != null);
   let gmin = Infinity, gmax = -Infinity, hmin = Infinity, hmax = -Infinity;
@@ -11106,10 +11190,10 @@ function renderPlate() {
   const LP = PA.stack ? PA : null, mg = PA.mg, hasM = mg.hasAny;
   const place = (r, c) => (hasM ? `grid-row:${r};grid-column:${c};` : '');
   const parts = [`<div class="hd corner" data-all="1" style="${place(mg.R_CH, mg.C_RH)}" title="Select all / none">⊞</div>`];
-  for (let c = 0; c < cols; c++) parts.push(`<div class="hd" data-col="${c}" style="${place(mg.R_CH, mg.C_W0 + c)}" title="${L('Select column {0}', c + 1)}">${c + 1}</div>`);
-  for (let r = 0; r < rows; r++) {
-    parts.push(`<div class="hd" data-row="${r}" style="${place(mg.R_W0 + r, mg.C_RH)}" title="${L('Select row {0}', C.LETTERS[r])}">${C.LETTERS[r]}</div>`);
-    for (let c = 0; c < cols; c++) {
+  for (let c = W.c0; c <= W.c1; c++) parts.push(`<div class="hd" data-col="${c}" style="${place(mg.R_CH, mg.C_W0 + c - W.c0)}" title="${L('Select column {0}', c + 1)}">${c + 1}</div>`);
+  for (let r = W.r0; r <= W.r1; r++) {
+    parts.push(`<div class="hd" data-row="${r}" style="${place(mg.R_W0 + r - W.r0, mg.C_RH)}" title="${L('Select row {0}', C.LETTERS[r])}">${C.LETTERS[r]}</div>`);
+    for (let c = W.c0; c <= W.c1; c++) {
       const w = ds.wells[C.wellId(r, c)];
       const cls = ['well'];
       if (!w.y) cls.push('nodata');
@@ -11119,7 +11203,7 @@ function renderPlate() {
       const col = PA.activeShown ? wellColorHex(ds, w, dark) : (w.color ? resolveColor(w.color, dark) : null);
       const mk = !PA.activeShown || w.color ? null : markOf((gById(ds, w.group) || {}).color);
       if (mk && mk !== 'f') cls.push('m-' + mk);
-      let style = place(mg.R_W0 + r, mg.C_W0 + c), inner = '', label = '';
+      let style = place(mg.R_W0 + r - W.r0, mg.C_W0 + c - W.c0), inner = '', label = '';
       const rr = res[w.id];
       if (hk) {
         const v = pval(rr, hk);
@@ -11134,7 +11218,7 @@ function renderPlate() {
         if (col && LP && !w.y) { style += `--gx:${rgba(col, 0.5)};`; cls.push('gx'); }
         else if (col) { style += `--wbg:${mk ? 'var(--surface)' : rgba(col, dark ? 0.2 : 0.13)};--gc:${col};`; cls.push('gc'); }
         const pz = pv ? previewPos(ds, w.id, rr, st) : !!(rr && !rr.excluded && rr.n && rr.positive);
-        if (mode === 'call' && pz) style = place(mg.R_W0 + r, mg.C_W0 + c) + `--wbg:${rgba(posC, dark ? 0.2 : 0.13)};--wbd:${rgba(posC, 0.55)};` + (col ? `--gc:${col};` : '');
+        if (mode === 'call' && pz) style = place(mg.R_W0 + r - W.r0, mg.C_W0 + c - W.c0) + `--wbg:${rgba(posC, dark ? 0.2 : 0.13)};--wbd:${rgba(posC, 0.55)};` + (col ? `--gc:${col};` : '');
         if (w.y) inner = sparkSvg(ds.t, w.y, gmin, gmax, col || 'var(--ink-2)', !big);
         if (mode === 'call' && pz && !big) inner += '<span class="wcall" aria-label="Positive">+</span>';
         const wn = wellLabelName(ds, w), lx = ds.sets.length > 1 && !!wn[0];
@@ -11150,7 +11234,7 @@ function renderPlate() {
   el.classList.toggle('mrow', mg.nL > 0);
   el.classList.toggle('frall', !!LP && lvOf(ds).allFr && otherFramed(ds));
   el.classList.remove('nm-2', 'nm-1', 'nm-0', 'sqe', 'sqsm', 'sq-0', 'sq-1', 'sq-2', 'sq-3', 'sq-4', 'sq-5');
-  el.style.gridTemplateColumns = hasM ? mg.colTpl : '';
+  el.style.gridTemplateColumns = hasM ? mg.colTpl : W.crop ? `${W.nc > 12 ? 16 : 20}px repeat(${W.nc}, ${wellTrack(W)})` : '';
   if (hasM) el.style.setProperty('--rmw', mg.rmw);
   if (LP) el.classList.add('nm-2');
   el.innerHTML = parts.join('');
@@ -11177,6 +11261,20 @@ function renderPlate() {
   if (LP) { foot.innerHTML = layerKeyHtml(ds, LP, STACK_FIT) + (mode === 'spark' ? '' : foot.innerHTML) + layerFootHtml(ds); fitStack(); }
   tbPlateMarks(true);
 }
+/** The switches under the plate: "Skip empty wells" and "Data range only" - shown while some wells have data and some
+    have none (a plate layout has none: every well is for its layout). */
+function renderPlateOpts(ds, split, nData) {
+  const box = $('#plateOpts');
+  if (!box) return;
+  const on = !ds.layout && nData > 0 && nData < ds.order.length;
+  box.hidden = !on;
+  if (!on) return;
+  const sig = [UI.skipEmpty !== false, !!UI.plateCrop, split, S.lang].join('|');
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  box.innerHTML = `<label class="chk" title="${esc(L('Dragging, a whole row or column, Shift and “Select all” take only the wells with data; a well clicked alone is taken as it is'))}"><input type="checkbox" data-pswitch="skip"${UI.skipEmpty !== false ? ' checked' : ''}> ${esc(L('Skip empty wells'))}</label>`
+    + (split ? '' : `<label class="chk" title="${esc(L('Show only the rows and columns that have data, with bigger wells. The screen only: the data, groups, exports and reports keep the whole plate'))}"><input type="checkbox" data-pswitch="crop"${UI.plateCrop ? ' checked' : ''}> ${esc(L('Data range only'))}</label>`);
+}
 function updatePlateSel() {
   const ds = curDS();
   wellEls.forEach((el, id) => {
@@ -11188,6 +11286,68 @@ function updatePlateSel() {
   if (layerSplit(ds)) {
     $$('#splitPlates .mp-well').forEach(el => el.classList.toggle('sel', ds.sel.has(el.dataset.w)));
   }
+}
+/* ---------- the part of the plate shown, and the wells a selection takes ----------
+   "Data range only" (UI.plateCrop): the main plate shows the rows and columns from the first to the last that have data
+   (the empty wells inside stay, dashed); the screen only - the data, groups, exports and reports keep the whole plate. A
+   plate layout (no data), a dataset without data and the split view show the whole plate. "Skip empty wells"
+   (UI.skipEmpty): a selection of several wells - dragged, a row or column, Shift, all - takes only the wells with data;
+   a well clicked alone is taken as it is (so an empty well can still be named or grouped). */
+function plateWin(ds) {
+  const fr = ds.plate.rows, fc = ds.plate.cols;
+  const full = { r0: 0, r1: fr - 1, c0: 0, c1: fc - 1, nr: fr, nc: fc, fr, fc, crop: false };
+  if (!UI.plateCrop || ds.layout || layerSplit(ds)) return full;
+  let r0 = Infinity, r1 = -1, c0 = Infinity, c1 = -1;
+  for (const id of ds.order) {
+    const w = ds.wells[id];
+    if (!w.y) continue;
+    if (w.r < r0) r0 = w.r; if (w.r > r1) r1 = w.r; if (w.c < c0) c0 = w.c; if (w.c > c1) c1 = w.c;
+  }
+  if (r1 < 0 || (r0 === 0 && c0 === 0 && r1 === full.r1 && c1 === full.c1)) return full;
+  return { r0, r1, c0, c1, nr: r1 - r0 + 1, nc: c1 - c0 + 1, fr, fc, crop: true };
+}
+/** A well's column. The whole plate: an equal share of the width. "Data range only" (W.crop): no wider than the
+    column of a plate of 12 columns (a few columns are not stretched across the card), and never so wide that the part
+    shown is taller than the whole plate would be (many rows of a few columns: the card does not grow tall). */
+function wellTrack(W) {
+  if (!W || !W.crop) return 'minmax(0, 1fr)';
+  const big = n => n > 12, hd = n => (big(n) ? 16 : 20), gap = n => (big(n) ? 2 : 4), ar = n => (big(n) ? 1.02 : 1.16);
+  const wide = `calc((100% - ${hd(W.nc)}px) / ${Math.max(W.nc, 12)})`;
+  if (!(W.fr > 0 && W.fc > 0 && W.nr > 0)) return `minmax(0, ${wide})`;
+  // the rows of the part shown (wells and gaps) together as tall as the rows of the whole plate: a well of the whole
+  // plate is (100% - x) / fc wide, (its width / its aspect + its gap) a row
+  const k = (ar(W.nc) * W.fr) / (W.nr * ar(W.fc) * W.fc), x = hd(W.fc) + W.fc * gap(W.fc);
+  const c = +(ar(W.nc) * ((W.fr * gap(W.fc)) / W.nr - gap(W.nc))).toFixed(2);
+  return `minmax(0, min(${wide}, calc((100% - ${x}px) * ${+k.toFixed(5)} ${c < 0 ? '-' : '+'} ${Math.abs(c)}px)))`;
+}
+const inWin = (W, w) => w.r >= W.r0 && w.r <= W.r1 && w.c >= W.c0 && w.c <= W.c1;
+/** Whether "Skip empty wells" works on ds: switched on, and ds has data (a plate layout has none). */
+const skipEmptyOn = ds => UI.skipEmpty !== false && !ds.layout && ds.order.some(id => ds.wells[id].y);
+/** The wells of a selection of several wells: those shown, and with "Skip empty wells" those with data. */
+function pickWells(ds, ids) {
+  const W = plateWin(ds), skip = skipEmptyOn(ds);
+  if (!W.crop && !skip) return ids;
+  return ids.filter(id => { const w = ds.wells[id]; return !!w && (!W.crop || inWin(W, w)) && (!skip || !!w.y); });
+}
+/** Where the lines between the wells of the main plate are: xb(c) the x of the line left of column c (c1 + 1: right of
+    the last column shown), yb(r) the y of the line above row r, x0(c) / x1(c) the left / right of column c, y0(r) the
+    top of row r; W the part shown. null when the plate is not drawn. */
+function plateLines(ds) {
+  const W = plateWin(ds), at = (r, c) => wellEls.get(C.wellId(r, c));
+  if (!at(W.r0, W.c0)) return null;
+  const xs = [], ys = [];
+  for (let c = W.c0; c <= W.c1; c++) { const e = at(W.r0, c); if (!e) return null; xs.push([e.offsetLeft, e.offsetLeft + e.offsetWidth]); }
+  for (let r = W.r0; r <= W.r1; r++) { const e = at(r, W.c0); if (!e) return null; ys.push([e.offsetTop, e.offsetTop + e.offsetHeight]); }
+  const nc = xs.length, nr = ys.length, gx = nc > 1 ? xs[1][0] - xs[0][1] : 4, gy = nr > 1 ? ys[1][0] - ys[0][1] : 4;
+  const xb = c0 => { const c = c0 - W.c0; return c <= 0 ? xs[0][0] - gx / 2 : c >= nc ? xs[nc - 1][1] + gx / 2 : (xs[c - 1][1] + xs[c][0]) / 2; };
+  const yb = r0 => { const r = r0 - W.r0; return r <= 0 ? ys[0][0] - gy / 2 : r >= nr ? ys[nr - 1][1] + gy / 2 : (ys[r - 1][1] + ys[r][0]) / 2; };
+  return { W, xb, yb, x0: c => xs[c - W.c0][0], x1: c => xs[c - W.c0][1], y0: r => ys[r - W.r0][0] };
+}
+/** The frame lines of frameLines that lie on the part of the plate shown (all of them when it is the whole plate). */
+function winFrameLines(fl, W) {
+  if (!fl || !W.crop) return fl;
+  const on = (key, h) => { const [r, c] = key.split(':').map(Number); return h ? r >= W.r0 && r <= W.r1 + 1 && c >= W.c0 && c <= W.c1 : r >= W.r0 && r <= W.r1 && c >= W.c0 && c <= W.c1 + 1; };
+  return Object.assign({}, fl, { h: new Map([...fl.h].filter(([k]) => on(k, true))), v: new Map([...fl.v].filter(([k]) => on(k, false))) });
 }
 function rectIds(ds, a, b) {
   const A = ds.wells[a], B = ds.wells[b];
@@ -11264,6 +11424,22 @@ function setPlateHover(id, e) {
 function setupPlate() {
   const el = $('#plate');
   let drag = null, hdrag = null, hdAnchor = null;
+  const opts = $('#plateOpts');
+  if (opts) opts.addEventListener('change', e => {
+    const k = e.target && e.target.dataset ? e.target.dataset.pswitch : null, ds = curDS();
+    if (!k) return;
+    if (k === 'skip') UI.skipEmpty = !!e.target.checked;
+    else {
+      UI.plateCrop = !!e.target.checked;
+      // the wells no longer shown leave the selection (a key 1-9 would put them into a group unseen)
+      if (ds && UI.plateCrop) {
+        const W = plateWin(ds), kept = [...ds.sel].filter(id => ds.wells[id] && inWin(W, ds.wells[id]));
+        if (kept.length !== ds.sel.size) { ds.sel = new Set(kept); afterSel(); }
+      }
+    }
+    saveUi();
+    inv('plate');
+  });
   el.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
     const ds = curDS();
@@ -11272,12 +11448,12 @@ function setupPlate() {
     const hd = e.target.closest('.hd');
     if (hd) {
       e.preventDefault();
-      if (hd.dataset.all) { const all = ds.order; selectIds(ds.sel.size === all.length ? [] : all, false); return; }
+      if (hd.dataset.all) { const all = pickWells(ds, ds.order); selectIds(all.length && all.every(id => ds.sel.has(id)) && ds.sel.size === all.length ? [] : all, false); return; }
       // a row or column header: the whole line; dragging along the headers takes every line passed over; with Ctrl/⌘
       // they are added to the selection (taken out when the first one was in already), with Shift they run from the
       // header clicked before
       const axis = hd.dataset.row != null ? 'r' : 'c', i = +(axis === 'r' ? hd.dataset.row : hd.dataset.col);
-      const line = ds.order.filter(id => ds.wells[id][axis] === i);
+      const line = pickWells(ds, ds.order.filter(id => ds.wells[id][axis] === i));
       const from = e.shiftKey && hdAnchor && hdAnchor.ds === ds && hdAnchor.axis === axis ? hdAnchor.i : i;
       if (!e.shiftKey) hdAnchor = { ds, axis, i };
       hdrag = { axis, from, to: i, base: add ? new Set(ds.sel) : new Set(), off: add && !e.shiftKey && line.length > 0 && line.every(id => ds.sel.has(id)) };
@@ -11292,7 +11468,7 @@ function setupPlate() {
     try { el.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
     const id = cell.dataset.w;
     if (e.shiftKey && ds.anchor) {
-      const rect = rectIds(ds, ds.anchor, id);
+      const all = rectIds(ds, ds.anchor, id), rect = all.length > 1 ? pickWells(ds, all) : all;
       ds.sel = add ? new Set([...ds.sel, ...rect]) : new Set(rect);
       ds.cursor = id;
       afterSel();
@@ -11306,7 +11482,7 @@ function setupPlate() {
   });
   function applyHd() {
     const ds = curDS(), lo = Math.min(hdrag.from, hdrag.to), hi = Math.max(hdrag.from, hdrag.to), next = new Set(hdrag.base);
-    for (const id of ds.order) { const k = ds.wells[id][hdrag.axis]; if (k >= lo && k <= hi) { if (hdrag.off) next.delete(id); else next.add(id); } }
+    for (const id of pickWells(ds, ds.order.filter(x => { const k = ds.wells[x][hdrag.axis]; return k >= lo && k <= hi; }))) { if (hdrag.off) next.delete(id); else next.add(id); }
     ds.sel = next;
     COLLAB.selectionChanged();
     updatePlateSel();
@@ -11314,8 +11490,8 @@ function setupPlate() {
   }
   function applyDrag(id) {
     const ds = curDS();
-    const next = new Set(drag.base);
-    for (const x of rectIds(ds, drag.start, id)) next.add(x);
+    const next = new Set(drag.base), rect = rectIds(ds, drag.start, id);
+    for (const x of rect.length > 1 ? pickWells(ds, rect) : rect) next.add(x);
     ds.sel = next;
     COLLAB.selectionChanged();
     updatePlateSel();
@@ -11360,7 +11536,7 @@ function setupPlate() {
     if (cell && !ds.sel.has(cell.dataset.w)) { ds.sel = new Set([cell.dataset.w]); ds.anchor = ds.cursor = cell.dataset.w; afterSel(); }
     else if (hd) {
       const axis = hd.dataset.row != null ? 'r' : 'c', i = +(axis === 'r' ? hd.dataset.row : hd.dataset.col);
-      const line = ds.order.filter(id => ds.wells[id][axis] === i);
+      const line = pickWells(ds, ds.order.filter(id => ds.wells[id][axis] === i));
       if (!line.every(id => ds.sel.has(id))) { ds.sel = new Set(line); afterSel(); }
     }
     hideTip();
@@ -11375,9 +11551,9 @@ function setupPlate() {
     if (e.key === 'ArrowUp') dr = -1; else if (e.key === 'ArrowDown') dr = 1; else if (e.key === 'ArrowLeft') dc = -1; else if (e.key === 'ArrowRight') dc = 1;
     if (dr || dc) {
       e.preventDefault();
-      const id = C.wellId(clamp(cur.r + dr, 0, ds.plate.rows - 1), clamp(cur.c + dc, 0, ds.plate.cols - 1));
+      const W = plateWin(ds), id = C.wellId(clamp(cur.r + dr, W.r0, W.r1), clamp(cur.c + dc, W.c0, W.c1));
       ds.cursor = id;
-      if (e.shiftKey) { if (!ds.anchor) ds.anchor = cur.id; ds.sel = new Set(rectIds(ds, ds.anchor, id)); afterSel(); }
+      if (e.shiftKey) { if (!ds.anchor) ds.anchor = cur.id; const rect = rectIds(ds, ds.anchor, id); ds.sel = new Set(rect.length > 1 ? pickWells(ds, rect) : rect); afterSel(); }
       else { ds.anchor = id; updatePlateSel(); }
       return;
     }
@@ -11803,7 +11979,8 @@ function renderGroups() {
   if (stackL) {
     $('#groupFoot').innerHTML = `${restoreBtn}<span class="hint">${esc(L('Combinations come from the layers by themselves; groups made here go into “{0}”', ds.sets[ds.gs].name))}</span>`;
   } else {
-    $('#groupFoot').innerHTML = `${restoreBtn}<span>${ung ? L('Ungrouped: {0:well} with data', ung) : (usedCount ? L('All wells with data are grouped') : '')}</span>${hidden ? `<button class="btn sm ghost" type="button" data-act="showall">${L('Show all ({0} hidden)', hidden)}</button>` : ''}${ds.groups.length ? '<span class="spacer"></span>' + clearAllButton(ds) : ''}`;
+    // (a plate layout has no data: its wells as they are)
+    $('#groupFoot').innerHTML = `${restoreBtn}<span>${ung ? (ds.layout ? L('Ungrouped: {0:well}', ung) : L('Ungrouped: {0:well} with data', ung)) : (usedCount ? (ds.layout ? L('All wells are grouped') : L('All wells with data are grouped')) : '')}</span>${hidden ? `<button class="btn sm ghost" type="button" data-act="showall">${L('Show all ({0} hidden)', hidden)}</button>` : ''}${ds.groups.length ? '<span class="spacer"></span>' + clearAllButton(ds) : ''}`;
   }
   syncGroupTicks(ds);
   if (S.focusGroup) {
@@ -12061,10 +12238,10 @@ function setupSettings() {
 
 /* ---------- dataset tabs, notice, empty state ---------- */
 function renderTabs() {
-  const grip = S.ds.length > 1 && !sideShell() && !COLLAB.active;
+  const grip = S.ds.length > 1 && !COLLAB.active;
   $('#dsTabs').innerHTML = S.ds.map((ds, i) => {
     const n = dataWells(ds).length;
-    return `<div class="ds-tab${i === S.cur ? ' on' : ''}" data-i="${i}" role="tab" tabindex="0" aria-selected="${i === S.cur}" title="${esc(L('{0}{1} (double-click to rename)', ds.file || ds.name, ds.sheet ? ' · ' + ds.sheet : ''))}">
+    return `<div class="ds-tab${i === S.cur ? ' on' : ''}${PROJ.unsaved && PROJ.unsaved.has(ds.id) ? ' unsaved' : ''}" data-i="${i}" role="tab" tabindex="0" aria-selected="${i === S.cur}" title="${esc(L('{0}{1} (double-click to rename)', ds.file || ds.name, ds.sheet ? ' · ' + ds.sheet : ''))}">
       ${grip ? `<span class="grip" data-grip="${i}" title="${esc(L('Drag to change the order (or Alt+↑ / Alt+↓)'))}">${GRIP_ICON}</span>` : ''}${i === S.cur || ds.notes ? `<button class="nb${ds.notes ? ' has' : ''}" type="button" data-notes="${i}" data-i18n-keep="title" title="${esc(ds.notes ? ds.notes.slice(0, 300) : L('Experiment notes: none — click to add'))}" aria-label="${esc(L('Experiment notes'))}">${ICON.note}</button>` : ''}<span class="nm" translate="no">${esc(ds.name)}</span>${ds.isDemo ? '<span class="demo">example</span>' : ''}${ds.layout ? '<span class="demo lay">layout</span>' : ''}<span class="meta">${ds.layout ? ds.plate.rows * ds.plate.cols : n + '×' + ds.t.length}</span>${spliceTabExtra(ds, i)}
       <button class="x" type="button" data-close="${i}" aria-label="${L('Close {0}', esc(ds.name))}">${ICON.x}</button></div>`;
   }).join('');
@@ -12074,7 +12251,8 @@ function renderTabs() {
 }
 /* ---------- the datasets down the left side ----------
    The page alone (the website, the desktop program) lists its datasets in a side bar; inside an instrument program its
-   shell takes the list (#dsTabs) into a side bar of its own and this one stays hidden. The bar is open, closed to a
+   shell takes the list (#dsTabs), the "⋯" menu (#dsSideMore) and the names switch (#dsNames) into a side bar of its own
+   and this one stays hidden: the same list, menu, switch and grips everywhere. The bar is open, closed to a
    narrow rail, or open by itself from two datasets on (UI.side: 'open', 'closed', 'auto' until the user chooses). The
    order of the list is the order of the project's datasets: a row is moved by its grip only - a drag that goes further
    than 4 px, the place shown by a line, Escape cancels - or with Alt+Up / Alt+Down while the row has the focus; a click
@@ -12098,8 +12276,14 @@ function renderSide() {
   }
   const n = $('#dsSideCount');
   if (n) n.textContent = S.ds.length ? String(S.ds.length) : '';
-  const foot = $('#dsSideFoot');
-  if (foot) foot.hidden = S.ds.length < 2 || COLLAB.active;
+  const foot = $('#dsSideFoot'), hint = $('#dsSideHint'), names = $('#dsNames');
+  const showHint = S.ds.length > 1 && !COLLAB.active, showNames = !COLLAB.active && S.ds.some(d => d.names);
+  if (hint) hint.hidden = !showHint;
+  if (names) {
+    names.hidden = !showNames;
+    $$('[data-dsn]', names).forEach(b => b.classList.toggle('on', b.dataset.dsn === (UI.dsNames === 'inner' ? 'inner' : 'file')));
+  }
+  if (foot) foot.hidden = !showHint && !showNames;
   placeSide();
 }
 /** The side bar starts under the top bar (where that bar is not sticky, a narrow window, it scrolls away); with the
@@ -12127,6 +12311,8 @@ function setupSide() {
   if (!side || !box) return;
   $('#dsSideToggle').addEventListener('click', () => { UI.side = sideOpen() ? 'closed' : 'open'; saveUi(); renderSide(); });
   $('#dsSideAdd').addEventListener('click', () => openImport());
+  const more = $('#dsSideMore');
+  if (more) more.addEventListener('click', () => sideMenu(more));
   window.addEventListener('scroll', placeSide, { passive: true });
   window.addEventListener('resize', placeSide);
   if (typeof ResizeObserver === 'function') new ResizeObserver(placeSide).observe($('header.topbar'));
@@ -12134,7 +12320,7 @@ function setupSide() {
   for (const type of ['click', 'dblclick']) box.addEventListener(type, e => { if (e.target.closest('[data-grip]')) e.stopPropagation(); }, true);
   box.addEventListener('keydown', e => {
     const r = e.target;
-    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || !r.classList || !r.classList.contains('ds-tab') || sideShell()) return;
+    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || !r.classList || !r.classList.contains('ds-tab')) return;
     e.preventDefault();
     const i = +r.dataset.i, j = i + (e.key === 'ArrowUp' ? -1 : 1);
     if (moveDS(i, j)) { renderTabs(); const again = $(`#dsTabs .ds-tab[data-i="${j}"]`); if (again) again.focus(); }
@@ -12148,7 +12334,7 @@ function setupSide() {
   };
   box.addEventListener('pointerdown', e => {
     const g = e.target.closest('[data-grip]');
-    if (!g || e.button !== 0 || sideShell() || COLLAB.active) return;
+    if (!g || e.button !== 0 || COLLAB.active) return;
     e.preventDefault();
     const row = g.closest('.ds-tab');
     SIDE.drag = { from: +row.dataset.i, to: +row.dataset.i, x: e.clientX, y: e.clientY, on: false, row, id: e.pointerId };
@@ -12203,6 +12389,73 @@ function switchDS(i) {
   S.cur = i; S.zoom = null; S.sort = { key: null, dir: 1 };
   invAll();
 }
+/** Whether closing ds would lose work: groups, colours and exclusions also when no step of this session made them (a
+    restored session); a dataset that came from a project or a session (names typed here and settings changed are steps
+    of this session or the settings strip's: the names a file brings and each-dataset mode alone are no work); notes; an
+    example only when it was edited. */
+function dsHasWork(ds) {
+  if (ds.notes || dsEdited(ds)) return true;
+  if (ds.isDemo) return false;
+  return hasAssignedGroups(ds) || ds.order.some(id => { const w = ds.wells[id]; return !!(w && (w.color || w.excluded)); }) || hasFrames(ds)
+    || ds.sets.some(s => (Array.isArray(s.excl) && s.excl.length > 0) || (s.frames && hasFrames({ frames: s.frames }))) || !!ds.loaded;
+}
+/** Closes several datasets at once (the side bar's "⋯": all, or all but the one in view). Asked first: Save / Close
+    without saving / Cancel while work of them is not in the project's file; an experiment of an instrument program with
+    changes that are not in the experiment yet (S.unsavedElsewhere, set by the program) is named in the question. */
+function closeMany(list) {
+  list = list.filter(d => S.ds.includes(d));
+  if (!list.length) return;
+  const go = () => {
+    const was = curDS(), keep = S.ds.filter(d => !list.includes(d));
+    S.ds = keep;
+    S.cur = keep.includes(was) ? keep.indexOf(was) : keep.length ? 0 : -1;
+    S.zoom = null; S.sort = { key: null, dir: 1 };
+    projForget();
+    invAll();
+    toast(L('Closed {0:dataset}', list.length));
+  };
+  const work = list.filter(ds => !inProgram(ds) && dsUnsaved(ds, true)), exps = list.filter(ds => inProgram(ds) && unsavedInProgram(ds));
+  const what = list.length === S.ds.length ? L('Close all {0:dataset}?', list.length) : L('Close {0:dataset} (all but the one in view)?', list.length);
+  if (!work.length && !exps.length) {
+    // (several datasets at once: never without a word, everything is in its file)
+    confirmBox('Close datasets', esc(what) + ' ' + esc(L('Everything is saved in its file.')), 'Close', go, true);
+    return;
+  }
+  const names = ds => ds.map(d => '“' + d.name + '”').slice(0, 4).join(', ') + (ds.length > 4 ? ' …' : '');
+  const msg = [what, work.length ? L('{0} have changes that are not saved in a file.', names(work)) : '',
+    exps.length ? L('{0} have changes that are not saved to the experiment yet: they are lost.', names(exps)) : ''].filter(Boolean).join(' ');
+  askBox(L('Close datasets'), msg, work.length ? [['save', L('Save and close'), true], ['close', L('Close without saving')], ['cancel', L('Cancel')]] : [['close', L('Close anyway'), true], ['cancel', L('Cancel')]]).then(async a => {
+    if (a === 'close') { go(); return; }
+    if (a !== 'save') return;
+    // the file of each, one after the other (asked where for those in no file); a question cancelled: nothing is closed
+    let dl = false;
+    const done = new Set();
+    for (const ds of work) {
+      const f = docOf(ds);
+      if (f && done.has(f)) continue;
+      const ok = await saveFor(ds);
+      if (!ok) return;
+      if (ok === 'download') dl = true;
+      if (f) done.add(f);
+    }
+    if (dl) confirmBox('Close datasets', esc(L('Were the files downloaded and kept? Closing removes the datasets from this page.')), 'Close', go, true);
+    else go();
+  });
+}
+/** The side bar's "⋯": close all the datasets, or all but the one in view. */
+function sideMenu(anchor) {
+  if (popEl && popEl.classList.contains('side-menu')) { closePop(); return; }
+  const n = S.ds.length;
+  const el = openPop(anchor, `<button class="mi" type="button" role="menuitem" data-sm="others"${n < 2 ? ' disabled' : ''}>${esc(L('Close the other datasets'))}</button>`
+    + `<button class="mi" type="button" role="menuitem" data-sm="all"${n < 1 ? ' disabled' : ''}>${esc(L('Close all datasets'))}</button>`, p => { p.classList.add('lay-menu', 'side-menu'); p.setAttribute('role', 'menu'); });
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-sm]');
+    if (!b || b.disabled) return;
+    closePop();
+    const cur = curDS();
+    closeMany(b.dataset.sm === 'all' ? S.ds.slice() : S.ds.filter(d => d !== cur));
+  });
+}
 function closeDS(i) {
   const ds = S.ds[i];
   if (!ds) return;
@@ -12213,26 +12466,21 @@ function closeDS(i) {
     if (S.cur >= S.ds.length) S.cur = S.ds.length - 1;
     else if (j < S.cur) S.cur--;
     S.zoom = null;
-    if (!S.ds.some(projCounted)) projForget();      // every dataset of the project closed: a new start, Save asks where again
+    projForget();      // (a file none of whose datasets is open any more is forgotten: Save asks where again)
     invAll();
   };
-  // a dataset saved elsewhere (an experiment of an instrument program, kept in its own file): the page's words would
-  // not be true of it - the shell of the program asks when its changes are not on the instrument yet
-  let elsewhere = false;
-  try { elsewhere = typeof S.savedElsewhere === 'function' && !!S.savedElsewhere(ds); } catch (e) { elsewhere = false; }
-  if (elsewhere) { go(); return; }
-  // groups, colours and exclusions are work to lose also when no step of this session made them (a restored session);
-  // so is a dataset that came from a project or a session (names typed here and settings changed are steps of this
-  // session or the settings strip's: the names a file brings and each-dataset mode alone are no work); an example
-  // only when it was edited
-  const laidOut = () => hasAssignedGroups(ds) || ds.order.some(id => { const w = ds.wells[id]; return !!(w && (w.color || w.excluded)); }) || hasFrames(ds)
-    || ds.sets.some(s => (Array.isArray(s.excl) && s.excl.length > 0) || (s.frames && hasFrames({ frames: s.frames }))) || !!ds.loaded;
-  if (!ds.notes && !dsEdited(ds) && (ds.isDemo || !laidOut())) { go(); return; }
-  // "unsaved" only when the project's file does not hold the page as it is now
-  const saved = !!PROJ.name && !PROJ.dl && projClean();       // (a download that is not confirmed is no file that keeps it)
-  confirmBox('Close dataset', saved ? L('Close “{0}”? It is removed from the workspace; the project file keeps it until you save.', esc(ds.name))
-    : ds.notes ? L('Close “{0}”? Its experiment notes will be closed too (use “Save project” first to keep them).', esc(ds.name))
-    : L('Close “{0}”? Unsaved names, groups and colours will be lost (use “Save project” first).', esc(ds.name)), 'Close', go, true);
+  // an experiment of an instrument program: the program's shell asks when its changes are not on the instrument yet
+  if (inProgram(ds) || !dsUnsaved(ds, true)) { go(); return; }
+  const doc = docOf(ds), onlyDl = !!doc && !!doc.dl && !docDirty(doc);
+  askBox(L('Close dataset'), onlyDl ? L('“{0}” was saved as a download only ({1}): whether the file was kept is not known.', ds.name, doc.dl)
+    : ds.notes ? L('“{0}” has changes that are not saved in a file (its experiment notes too).', ds.name) : L('“{0}” has changes that are not saved in a file: names, groups and colours are lost when it is closed.', ds.name),
+  [['save', L('Save and close'), true], ['close', L('Close without saving')], ['cancel', L('Cancel')]]).then(async a => {
+    if (a === 'close') { go(); return; }
+    if (a !== 'save') return;
+    const ok = await saveFor(ds);
+    if (ok === true) go();
+    else if (ok === 'download') confirmBox('Close dataset', esc(L('Was “{0}” downloaded and kept? Closing removes the dataset from this page.', (docOf(ds) || {}).dl || ds.name)), 'Close', go, true);
+  });
 }
 function setupTabs() {
   const box = $('#dsTabs');
@@ -12253,7 +12501,7 @@ function setupTabs() {
     inp.type = 'text'; inp.value = ds.name; inp.style.width = '160px'; inp.setAttribute('aria-label', 'Dataset name');
     nm.replaceWith(inp);
     inp.focus(); inp.select();
-    const done = () => { const v = inp.value.trim(); if (v) ds.name = v; inv('tabs'); };
+    const done = () => { const v = inp.value.trim(); if (v) { ds.name = v; if (ds.names && v !== ds.names.file && v !== ds.names.inner) delete ds.names; } inv('tabs'); };
     inp.addEventListener('blur', done);
     inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') inp.blur(); if (ev.key === 'Escape') { inp.value = ds.name; inp.blur(); } });
   });
@@ -15278,8 +15526,8 @@ function openImport(files, sorted) {
   });
   const q = s => $(s, m.el);
   const fi = document.createElement('input');
-  // (an experiment file can be picked here too, where the page opens it itself: not inside an instrument program)
-  fi.type = 'file'; fi.multiple = true; fi.hidden = true; fi.accept = $('#fileInput').accept + (window.SAAShell ? '' : ',.pkd');
+  // (an experiment file can be picked here too: the page opens it as what it is)
+  fi.type = 'file'; fi.multiple = true; fi.hidden = true; fi.accept = $('#fileInput').accept + ',.pkd';
   m.el.appendChild(fi);
   q('#impPick').onclick = () => fi.click();
   if (q('#impNewLay')) q('#impNewLay').onclick = () => { m.close(); if (!IMPORT) openNewLayout(prev ? prev.plate.rows : 8); };      // (closed: nothing chosen was lost)
@@ -17015,6 +17263,7 @@ function editLayout(l) {
   S.cur = S.ds.indexOf(ds);
   applyLayout(ds, c, { names: true, groups: true, frames: true, excl: true });
   ds.undo = []; ds.redo = [];             // (what it was when opened: nothing to undo)
+  try { ds.libFp = layoutFp(layoutAnalysisOf(ds)); } catch (e) { ds.libFp = ''; }      // (as it is among the layouts)
   S.zoom = null; S.dirty = true;
   invAll();
   return ds;
@@ -17033,12 +17282,73 @@ async function saveLayoutBack(ds) {
     else id = await layoutSaveAs(ds, name, async old => (await askBox(L('A layout of this name exists'), L('Replace the layout “{0}”?', old.name), [['replace', L('Replace'), true], ['cancel', L('Cancel')]])) === 'replace');
     if (id === null) return null;
     ds.libId = id;
+    ds.libFp = layoutFp(l.analysis);
     inv('tabs');
     toast(L('Layout “{0}” saved', name) + ' · ' + layoutWhere(), 5000);
     return id;
   } catch (e) { toast(L('The layout could not be saved: {~0}', e.message), 8000); return null; }
 }
+/* ---------- the name of a dataset that came alone in its own project file ----------
+   It is named after the file (the user named the file); the name saved in the file is kept beside it (ds.names: { file,
+   inner }; project files keep them, "datasetNames"), and the switch at the foot of the side bar shows either for all such
+   datasets (UI.dsNames: 'file' | 'inner'). A dataset renamed by hand keeps its own name (and has one name from then on). */
+function nameFromFile(list, fileName) {
+  if (!Array.isArray(list) || list.length !== 1) return;
+  const ds = list[0], file = String(fileName || '').replace(/\.(?:pkd|json|pkproj|pka)$/i, '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 200);
+  const inner = (ds.names && ds.names.inner) || ds.name;
+  if (!file || file === inner) { delete ds.names; return; }
+  ds.names = { file, inner };
+  ds.name = UI.dsNames === 'inner' ? inner : file;
+}
+/** The switch: every dataset with both names shows the one chosen (a name given by hand is left as it is). */
+function dsNamesShow(which) {
+  UI.dsNames = which === 'inner' ? 'inner' : 'file';
+  saveUi();
+  let changed = false;
+  for (const ds of S.ds) {
+    const n = ds.names;
+    if (!n) continue;
+    if (ds.name !== n.file && ds.name !== n.inner) { delete ds.names; continue; }
+    const want = UI.dsNames === 'inner' ? n.inner : n.file;
+    if (ds.name !== want) { ds.name = want; changed = true; }
+  }
+  if (changed) { S.dirty = true; if (typeof AUTOSAVE !== 'undefined') AUTOSAVE.touch(); }
+  inv('tabs');
+}
+/** A dataset's two names as a project file keeps them; null when they are not two names. */
+function cleanDsNames(n) {
+  if (!isObj(n)) return null;
+  const file = okText(n.file, '').slice(0, 200), inner = okText(n.inner, '').slice(0, 300);
+  return file && inner && file !== inner ? { file, inner } : null;
+}
 /** The buttons of the layout's card. */
+function setupDsNames() {
+  const box = $('#dsNames');
+  if (box) box.addEventListener('click', e => { const b = e.target.closest('[data-dsn]'); if (b) dsNamesShow(b.dataset.dsn); });
+}
+/** What a plate layout holds, as a string to compare (its names, excluded wells, colours and every grouping layer;
+    which layer is active, and how the layers are shown, are no change). a: layoutAnalysisOf. */
+function layoutFp(a) {
+  const p = a.page;
+  return JSON.stringify([a.samples, p.excluded, p.colors, p.groupingSets.map(s => Object.assign({}, s, { active: undefined }))]);
+}
+/** The layout card says whether the layout is in the layouts as it is now; its Save is highlighted while it is not
+    (saved back to its place among the layouts: ds.libId, as it was then: ds.libFp). */
+function layoutCardState(ds) {
+  const sb = $('#layoutCard [data-lc="save"]'), st = $('#layState');
+  if (!sb) return;
+  let l = null;
+  try { l = layoutOf(ds, ''); } catch (e) { l = null; }
+  const any = !!l && Object.values(layoutParts(l)).some(Boolean);
+  const state = !l ? '' : !ds.libId ? (any ? 'new' : '') : ds.libFp === layoutFp(l.analysis) ? 'saved' : 'changed';
+  const text = ds.libId ? L('Save the layout') : L('Save to layouts…');
+  if (sb.textContent !== text) sb.textContent = text;
+  sb.classList.toggle('need-save', state === 'new' || state === 'changed');
+  if (st) {
+    st.dataset.state = state;
+    st.textContent = state === 'saved' ? L('Saved to the layouts ✓') : state === 'changed' ? L('Changes not saved to the layouts yet') : state === 'new' ? L('Not in the layouts yet') : '';
+  }
+}
 function setupLayoutCard() {
   const card = $('#layoutCard');
   if (!card) return;
@@ -17249,7 +17559,7 @@ function applyLayoutLayers(ds, l, parts) {
 function layoutMenu(anchor) {
   const ds = curDS();
   if (!ds) return;
-  if (popEl && popEl.classList.contains('lay-menu')) { closePop(); return; }
+  if (popEl && popEl.classList.contains('lay-menu') && !popEl.classList.contains('side-menu')) { closePop(); return; }
   const noSave = layoutNoSave();
   let shown = [];
   const main = () => (COLLAB.active ? '' : '<button class="mi" type="button" role="menuitem" data-lm="new">New plate layout…</button><div class="lm-sep"></div>') +
@@ -17257,6 +17567,8 @@ function layoutMenu(anchor) {
     (noSave ? `<p class="hint mi-note" translate="no">${esc(noSave)}</p>` : '') +
     `<button class="mi" type="button" role="menuitem" data-lm="apply" aria-haspopup="true">Apply a layout<span class="lm-arr" aria-hidden="true">▸</span></button>` +
     `<button class="mi" type="button" role="menuitem" data-lm="manage">Manage layouts…</button>` +
+    `<div class="lm-sep"></div><button class="mi" type="button" role="menuitem" data-lm="exportAll">Export all layouts to a file…</button>` +
+    `<button class="mi" type="button" role="menuitem" data-lm="import"${noSave ? ' disabled' : ''}>Import layouts from a file…</button>` +
     `<div class="lm-sep"></div><p class="hint mi-note" translate="no">${esc(layoutWhere())}</p>`;
   const el = openPop(anchor, main(), p => { p.classList.add('lay-menu'); p.setAttribute('role', 'menu'); });
   const list = async () => {
@@ -17281,6 +17593,8 @@ function layoutMenu(anchor) {
     if (k === 'save') openSaveLayout(curDS());
     else if (k === 'new') openNewLayout(curDS() ? curDS().plate.rows : 8);
     else if (k === 'manage') openManageLayouts();
+    else if (k === 'exportAll') exportAllLayouts();
+    else if (k === 'import') importLayoutsFile();
     else if (k === 'use') openApplyLayout(curDS(), shown[+b.dataset.i]);
   });
 }
@@ -17310,7 +17624,7 @@ function openSaveLayout(ds) {
     try {
       const id = await layoutSaveAs(ds, name, async old => (await askBox(L('A layout of this name exists'), L('Replace the layout “{0}”?', old.name), [['replace', L('Replace'), true], ['cancel', L('Cancel')]])) === 'replace');
       if (id === null) { ok.disabled = false; inp.focus(); return; }
-      if (ds.layout) { ds.libId = id; inv('tabs'); }          // (a plate layout: its Save writes this one from now on)
+      if (ds.layout) { ds.libId = id; try { ds.libFp = layoutFp(layoutAnalysisOf(ds)); } catch (e) { ds.libFp = ''; } inv('tabs'); }          // (a plate layout: its Save writes this one from now on)
       m.close();
       toast(L('Layout “{0}” saved', name) + ' · ' + layoutWhere(), 5000);
     } catch (e) { ok.disabled = false; toast(L('The layout could not be saved: {~0}', e.message), 8000); }
@@ -17372,6 +17686,44 @@ function openApplyLayout(ds, l) {
     toast(rolesGoneText(gone, L('Layout “{0}” applied (undo available)', l.name)), gone.length ? 7000 : undefined);
   };
 }
+/** All the saved layouts into one file (list: as they are listed; else they are read). */
+async function exportAllLayouts(list) {
+  try { list = list || await layoutsList(); }
+  catch (e) { toast(L('The layouts could not be loaded: {~0}', e.message), 8000); return; }
+  if (!list.length) { toast(L('No layout has been saved yet')); return; }
+  saveFile(safeName(L('plate-layouts_') + dateTag()) + '.json', JSON.stringify(layoutFile(list), null, 1));
+}
+/** "Import layouts from a file…": the layouts of a file of "Export" (or one layout of the programs) are kept with the
+    others; those with the name of a layout that is there replace it, or are kept beside it, as the user answers. after:
+    called when something was kept. */
+function importLayoutsFile(after) {
+  const why = layoutNoSave();
+  if (why) { toast(why, 6000); return; }
+  const fi = document.createElement('input');
+  fi.type = 'file'; fi.accept = '.json,application/json';
+  fi.onchange = async () => {
+    const f = fi.files[0];
+    if (!f) return;
+    let got, have;
+    try { got = layoutsFromFile(JSON.parse(await f.text())); } catch (e) { toast(L('Could not read the file: {~0}', e.message)); return; }
+    if (!got.length) { toast(L('No layout was found in the file')); return; }
+    try { have = await layoutsList(); } catch (e) { have = []; }
+    const byName = new Map(have.map(l => [l.name, l])), same = got.filter(l => byName.has(l.name));
+    let replace = false;
+    if (same.length) {
+      const a = await askBox(L('Layouts of the same name'), same.length === 1 ? L('A layout called “{0}” is there already. Replace it with the one in the file, or keep both?', same[0].name)
+        : L('{0} layouts in the file have the names of layouts that are there already. Replace those, or keep both?', same.length), [['replace', L('Replace'), true], ['both', L('Keep both')], ['cancel', L('Cancel')]]);
+      if (a !== 'replace' && a !== 'both') return;
+      replace = a === 'replace';
+    }
+    let n = 0;
+    try { for (const l of got) { if (replace && byName.has(l.name)) l.id = byName.get(l.name).id; await layoutKeep(l); n++; } }
+    catch (e) { toast(L('The layout could not be saved: {~0}', e.message), 8000); }
+    if (n) toast(L('Imported {0:layout}', n) + ' · ' + layoutWhere(), 5000);
+    if (n && typeof after === 'function') await after();
+  };
+  fi.click();
+}
 /** "Manage layouts…": rename, delete, export one or all to a file, import from a file. */
 function openManageLayouts() {
   const noSave = layoutNoSave();
@@ -17413,29 +17765,13 @@ function openManageLayouts() {
     try { if (name !== l.name) await layoutKeep(Object.assign({}, l, { name })); editing = -1; await reload(); }
     catch (e) { toast(L('The layout could not be saved: {~0}', e.message), 8000); }
   };
-  const importFile = () => {
-    const fi = document.createElement('input');
-    fi.type = 'file'; fi.accept = '.json,application/json';
-    fi.onchange = async () => {
-      const f = fi.files[0];
-      if (!f) return;
-      let got;
-      try { got = layoutsFromFile(JSON.parse(await f.text())); } catch (e) { toast(L('Could not read the file: {~0}', e.message)); return; }
-      if (!got.length) { toast(L('No layout was found in the file')); return; }
-      let n = 0;
-      try { for (const l of got) { await layoutKeep(l); n++; } }
-      catch (e) { toast(L('The layout could not be saved: {~0}', e.message), 8000); }
-      if (n) toast(L('Imported {0:layout}', n));
-      await reload();
-    };
-    fi.click();
-  };
+  const importFile = () => importLayoutsFile(reload);
   m.el.addEventListener('click', async e => {
     const b = e.target.closest('[data-mg]');
     if (!b || b.disabled) return;
     const k = b.dataset.mg, row = b.closest('.lm-row'), l = row && list ? list[+row.dataset.i] : null;
     if (k === 'import') importFile();
-    else if (k === 'all') saveFile(safeName(L('plate-layouts_') + dateTag()) + '.json', JSON.stringify(layoutFile(list), null, 1));
+    else if (k === 'all') exportAllLayouts(list);
     else if (k === 'export' && l) saveFile(safeName(l.name + L('_layout')) + '.json', JSON.stringify(layoutFile([l]), null, 1));
     else if (k === 'rename' && l) { editing = +row.dataset.i; render(); }
     else if (k === 'edit' && l) { m.close(); editLayout(l); }          // (on the plate, as a plate layout: its Save writes it back)
@@ -18151,7 +18487,7 @@ function dsMenu(anchor, i) {
   const html = `<button class="mi" type="button" role="menuitem" data-act="splice"${why ? ' disabled' : ''}>${esc(L('Splice…'))}</button>` +
     (why ? `<p class="hint mi-note">${esc(why)}</p>` : '') +
     `<button class="mi" type="button" role="menuitem" data-act="rename">${esc(L('Rename'))}</button>` +
-    `<button class="mi" type="button" role="menuitem" data-act="saveone">${esc(L('Save this dataset…'))}</button>` +
+    `<button class="mi" type="button" role="menuitem" data-act="saveone">${esc(L('Save a copy of this dataset…'))}</button>` +
     (r ? `<p class="hint mi-note" translate="no">${esc(L('Spliced from “{0}” and “{1}”', r.parts[0].name, r.parts[1].name))}</p>` : '');
   const el = openPop(anchor, html, p => { p.classList.add('ds-menu'); p.dataset.i = String(i); p.setAttribute('role', 'menu'); });
   el.addEventListener('click', e => {
@@ -18281,7 +18617,7 @@ function projectObj(light) {
     if (z && z.groups[g.id]) z.groups[g.id].name = '';
   }
   return Object.assign(out, { saved: legacy.saved, appBuildId: COLLAB.buildId, appVersion: APP.version, view: PKCollabCore.clone(S.view), cur: S.cur,
-    activeSets: Object.fromEntries(S.ds.map(ds => [ds.id, ds.sets[ds.gs] && ds.sets[ds.gs].id])), notes: Object.fromEntries(S.ds.filter(ds => ds.notes).map(ds => [ds.id, ds.notes])), layouts: S.ds.some(ds => ds.layout) ? S.ds.filter(ds => ds.layout).map(ds => ds.id) : undefined, settingsPerDataset: S.each ? true : undefined, datasetSettings: S.each ? Object.fromEntries(S.ds.map(ds => [ds.id, ds.set || S.set])) : undefined,
+    activeSets: Object.fromEntries(S.ds.map(ds => [ds.id, ds.sets[ds.gs] && ds.sets[ds.gs].id])), notes: Object.fromEntries(S.ds.filter(ds => ds.notes).map(ds => [ds.id, ds.notes])), layouts: S.ds.some(ds => ds.layout) ? S.ds.filter(ds => ds.layout).map(ds => ds.id) : undefined, datasetNames: S.ds.some(ds => ds.names) ? Object.fromEntries(S.ds.filter(ds => ds.names).map(ds => [ds.id, ds.names])) : undefined, settingsPerDataset: S.each ? true : undefined, datasetSettings: S.each ? Object.fromEntries(S.ds.map(ds => [ds.id, ds.set || S.set])) : undefined,
     frames: S.ds.some(hasFrames) ? Object.fromEntries(S.ds.filter(hasFrames).map(ds => [ds.id, frameData(ds)])) : undefined,
     // each grouping layer's own frames, for the datasets whose layers differ in them (then every layer says its own,
     // null for none; where every layer has those of the active one the file says them once, as it always did: frames),
@@ -18364,6 +18700,7 @@ function projectDatasets(o) {
       timeInfo: typeof cleanTimeInfo === 'function' ? cleanTimeInfo(d.timeInfo) : isObj(d.timeInfo) ? d.timeInfo : {},
       sourceInfo: typeof cleanSourceInfo === 'function' ? cleanSourceInfo(d.sourceInfo) : isObj(d.sourceInfo) ? d.sourceInfo : null, isDemo: !!d.isDemo,
       layout: Array.isArray(o.layouts) && o.layouts.includes(d.id),          // (a plate layout: no measurement data)
+      names: (isObj(o.datasetNames) && cleanDsNames(o.datasetNames[d.id])) || undefined,          // (alone in its file: both names)
       sets: [], gs: 0,
       notes: isObj(o.notes) && typeof o.notes[d.id] === 'string' ? o.notes[d.id].slice(0, 50000) : '',
       set: o.settingsPerDataset && isObj(o.datasetSettings) && isObj(o.datasetSettings[d.id]) ? cleanSettings(o.datasetSettings[d.id]) : undefined
@@ -18437,7 +18774,7 @@ function loadProject(o, keepPrefs) {
   }
   S.each = !!o.settingsPerDataset;
   S.setVer++; S.zoom = null; S.sort = { key: null, dir: 1 }; S.dirty = false;
-  try { PROJ.base = projFp(); PROJ.dirty = false; } catch (e) { PROJ.base = null; }      // what was loaded has no changes
+  DOCS.length = 0; PROJ.dirty = false;          // (every dataset was replaced: the files that were open are not any more)
   invAll();
 }
 /** Append datasets from a project file into the current workspace without closing existing datasets. */
@@ -18487,33 +18824,106 @@ function appendProject(o, told) {
   return list.length;
 }
 /* ---------- saving to the same file ----------
-   "Save project" (the button, Ctrl+S) asks where only the first time (the File System Access API: showSaveFilePicker)
-   and then writes the same file again; a project opened with "Open project" through showOpenFilePicker is written back
-   to its own file. "Save as…" (the arrow beside Save, Ctrl+Shift+S) always asks, and the new file becomes the current
-   one. Without the API (Firefox, Safari, a frame of another site) every save is a download, as it always was, and the
-   page says so once. The file is the project file it always was (projectObj).
-   The top bar shows the project's name (its file's; "Untitled project" before the first save), with "●" while there
-   are changes that are not in the file: what the file would hold now (projFp) differs from what it held when it was
-   saved or opened (PROJ.base). Not changes: new readings of a run that is measuring (times, readings, overflows, the
-   time and source notes of a dataset, a spliced dataset following its sources), the dataset in front, what is looked
-   at right now (the results tab, "Selected only", the curves shown, the wells' display), the language; datasets that
-   are saved elsewhere (S.savedElsewhere(ds), set by the shell of the instrument programs: an experiment goes into its
-   own file) and an untouched example; what the program puts back by itself (applyDatasetAnalysis without a step to
-   undo); nothing at all in a shared room. Closing the page and opening another project ask first while there are such
-   changes. "Save this dataset…" (a dataset's menu) writes a project file of that dataset alone and changes nothing
-   here (never into the project's own file). Autosave in the browser is not touched by any of this.
-   Safeguards: before Save writes the current file again it looks at it on the disk: written by something else since it
-   was opened or saved here (another window, program or person) → Overwrite / Save as… / Cancel; gone (moved, deleted)
-   → asked where, as the first time. Closing every dataset of the project is a new start (Save asks again). A name
-   being typed is taken before saving. Across a reload (the session autosave restores) the project's name, its file and
-   the state it was saved in are kept apart (IndexedDB "pk-project"), so "●" says whether the restored session is in
-   the file. */
-const PROJ = { handle: null, name: '', base: null, dirty: false, room: false, timer: 0, busy: false, sig: '', noApi: false, hinted: false, stamp: '', dl: '', old: false };
-// (old: the file is a project file of before - JSON, as it was opened: a .pkd is not written over it, Save asks where)
-// (dl: the file name of the last save when it was a download - whether the browser kept it is not known)
+   Save (the button, Ctrl+S) saves the file of the dataset in front (see "the files that are open" below): it asks where
+   only the first time (the File System Access API: showSaveFilePicker) and then writes the same file again; a project
+   opened with "Open project" through showOpenFilePicker is written back to its own file. "Save as…" (the arrow beside
+   Save, Ctrl+Shift+S) always asks, and the new file becomes that file. Without the API (Firefox, Safari, a frame of
+   another site) every save is a download, as it always was, and the page says so once. A project file is what
+   projectObj gives for its datasets.
+   The top bar shows the file of the dataset in front (its name; "not in a file yet" for a dataset with work that is in
+   none), with "●" while it has changes that are not in it: what it would hold now (projFp of its datasets) differs from
+   what it held when it was saved or opened (its base); each row of the list has "●" when its dataset holds something
+   that is in no file. Not changes: new readings of a run that is measuring (times, readings, overflows, the time and
+   source notes of a dataset, a spliced dataset following its sources), the dataset in front, what is looked at right
+   now (the results tab, "Selected only", the curves shown, the wells' display), the language; datasets that are saved
+   elsewhere (S.savedElsewhere(ds), set by the shell of the instrument programs: an experiment goes into its own file)
+   and an untouched example; what the program puts back by itself (applyDatasetAnalysis without a step to undo);
+   nothing at all in a shared room. Closing datasets, leaving the page and opening another project ask first while
+   something is in no file (Save / Save all, Do not save, Cancel). "Save a copy of this dataset…" (a dataset's menu)
+   writes a project file of that dataset alone and changes nothing here. Autosave in the browser is not touched by any
+   of this.
+   Safeguards: before Save writes a file again it looks at it on the disk: written by something else since it was
+   opened or saved here (another window, program or person) → Overwrite / Save as… / Cancel; gone (moved, deleted) →
+   asked where, as the first time. A project is never written over an experiment file, nor into the file of other
+   datasets that are open; one too large to be opened again is not made. A file none of whose datasets is open any more
+   is forgotten (Save asks again). A name being typed is taken before saving. Across a reload (the session autosave
+   restores) the files, their datasets and the states they were saved in are kept apart (IndexedDB "pk-project"), so
+   "●" says whether the restored session is in them. */
+const PROJ = { timer: 0, busy: false, sig: '', noApi: false, hinted: false, room: false, dirty: false, unsaved: new Set() };
+// (dirty: the file of the dataset in front has changes that are not in it - the marker; unsaved: the ids of the datasets
+// whose row shows "●"; both made by projCheck / projShow)
 const PROJ_VIEW_SKIP = ['tab', 'onlySel', 'source', 'plateMode', 'viewVer', 'colsVer'];
-const PROJ_TYPES = open => [{ description: L('Plate Kinetics file'), accept: open ? { 'application/octet-stream': ['.pkd'], 'application/json': ['.json', '.pkproj'] } : { 'application/octet-stream': ['.pkd'] } }];      // (to open: the project files of before too)
-/** A dataset whose changes count for the project file: not an untouched example, not one saved elsewhere. */
+const PROJ_TYPES = open => [{ description: L('Plate Kinetics file'), accept: open ? { 'application/octet-stream': ['.pkd'], 'application/json': ['.json', '.pkproj'] } : { 'application/octet-stream': ['.pkd'] } }];      // (to open: the project files of before too; to save: .pkd)
+/* ---------- the files that are open: one per document (3.22.0) ----------
+   Every dataset belongs to at most one file: the project file it was opened from or saved into, or the experiment file
+   of Plate Kinetics Live it was opened from (its pkSrc). Save (Ctrl+S) saves the file of the dataset in front - with
+   the other datasets of that file, as they are one file -; a dataset that is in no file yet is saved into one of its
+   own (asked where). The arrow beside Save: Save as… (that file somewhere else), Save all (every file with changes;
+   the datasets in no file are asked about in turn) and Save all in one project file… (every dataset into one new file,
+   which the datasets that are in no experiment file belong to from then on). An experiment of an instrument program
+   (S.savedElsewhere) is saved by the program (its shell; Save all asks it too: S.saveAllElsewhere).
+   A document: { id, kind: 'project' | 'exp', name (without .pkd), handle (File System Access), path (where the
+   desktop program's window wrote or read it), stamp (the file's time and size when it was read or written here), base
+   (projFp of its datasets then), dl (saved as a download only: whether it was kept is not known), old (a project file
+   of before, JSON: never written over), src (an experiment file's pkSrc) }. */
+const DOCS = [];
+const DOC_SEQ = { n: 0 };
+function newDoc(o) {
+  const d = Object.assign({ id: 'f' + (++DOC_SEQ.n), kind: 'project', name: '', handle: null, path: '', stamp: '', base: null, dl: '', old: false, src: null }, o || {});
+  DOCS.push(d);
+  return d;
+}
+/** The file of a dataset: its experiment file, its project file, or null (in no file yet). */
+function docOf(ds) {
+  if (!ds) return null;
+  if (ds.pkSrc) {
+    let d = DOCS.find(x => x.src === ds.pkSrc);
+    if (!d) d = newDoc({ kind: 'exp', src: ds.pkSrc, name: String(ds.pkSrc.name || '').replace(/\.pkd$/i, ''), path: String(ds.pkSrc.path || '') });
+    return d;
+  }
+  return ds.doc ? DOCS.find(x => x.id === ds.doc) || null : null;
+}
+/** The datasets on the page that a file holds (those whose changes count). */
+function docSets(doc) { return doc ? S.ds.filter(ds => projCounted(ds) && docOf(ds) === doc) : []; }
+/** fn() with S.ds being list for a moment (what a file of those datasets alone holds); the page is as it was after. */
+function withDs(list, fn) {
+  const keep = { ds: S.ds, cur: S.cur }, cur = curDS();
+  try { S.ds = list; S.cur = Math.max(0, list.indexOf(cur)); return fn(); } finally { S.ds = keep.ds; S.cur = keep.cur; }
+}
+/** projFp of some datasets. */
+function fpOf(list, old) { return withDs(list, () => projFp(old)); }
+/** The datasets of list belong to doc from now on (an experiment's dataset stays with its experiment file); files no
+    dataset belongs to any more are forgotten. */
+function attachDoc(list, doc) {
+  for (const ds of list) if (!ds.pkSrc) ds.doc = doc.id;
+  dropEmptyDocs();
+}
+function dropEmptyDocs() {
+  for (let i = DOCS.length - 1; i >= 0; i--) if (!S.ds.some(ds => docOf(ds) === DOCS[i])) DOCS.splice(i, 1);
+}
+/** An experiment of an instrument program (saved by the program's shell) / with changes not in it yet (the shell says). */
+function inProgram(ds) { try { return typeof S.savedElsewhere === 'function' && !!S.savedElsewhere(ds); } catch (e) { return false; } }
+function unsavedInProgram(ds) { try { return typeof S.unsavedElsewhere === 'function' && !!S.unsavedElsewhere(ds); } catch (e) { return false; } }
+/** Whether a file has changes that are not in it (the first look at it: none - what is there is where changes start). */
+function docDirty(doc) {
+  if (!doc || COLLAB.active) return false;
+  const list = docSets(doc);
+  if (!list.length) return false;
+  const fp = fpOf(list);
+  if (doc.base == null) { doc.base = fp; return false; }
+  return fp !== doc.base;
+}
+/** Whether ds holds something that is in no file: its file has changes (or was saved as a download only, which may not
+    have been kept), or it is in no file at all (closing: only with work - names, groups, notes…; the data of an import
+    are in the file it came from); an experiment of an instrument program: as its shell says. */
+function dsUnsaved(ds, closing) {
+  if (!ds || COLLAB.active) return false;
+  if (inProgram(ds)) return unsavedInProgram(ds);
+  if (!projCounted(ds)) return false;
+  const doc = docOf(ds);
+  return doc ? docDirty(doc) || !!doc.dl : closing ? dsHasWork(ds) : true;
+}
+/** A dataset whose changes count for a file: not an untouched example, not one saved elsewhere. */
 function projCounted(ds) {
   if (!ds || (ds.isDemo && !dsEdited(ds) && !ds.notes)) return false;
   try { return !(typeof S.savedElsewhere === 'function' && S.savedElsewhere(ds)); } catch (e) { return true; }
@@ -18539,16 +18949,23 @@ function projFp(old) {
   });
   return JSON.stringify([o.settingsPerDataset ? null : o.set, !!o.settingsPerDataset, view, list]);
 }
-/** Whether there are changes that are not in the project's file (looked at now). */
+/** The marker's question: whether the file of the dataset in front has changes that are not in it (a dataset in no file:
+    whether it has work). */
 function projDirty() {
   if (COLLAB.active) { PROJ.room = true; return false; }
-  // the first look, and the first after a shared room: what is on the page now is where changes start from
-  if (PROJ.room || PROJ.base == null) { PROJ.room = false; PROJ.base = projFp(); return false; }
-  return S.ds.some(projCounted) && projFp() !== PROJ.base;
+  // after a shared room: what is on the page now is where changes start from
+  if (PROJ.room) { PROJ.room = false; for (const d of DOCS) d.base = null; }
+  const ds = curDS();
+  if (!ds || inProgram(ds) || !projCounted(ds)) return false;
+  const doc = docOf(ds);
+  return doc ? docDirty(doc) : true;          // (in no file: what it is is in none)
 }
-/** projDirty() that never throws: false when it cannot tell. */
+/** Whether nothing on the page is lost by leaving it or putting other datasets in its place: no file with changes that
+    are not in it, no dataset with work in no file (an instrument program's experiments: its shell's own question).
+    Never throws: false when it cannot tell. */
 function projClean() {
-  try { return !projDirty(); } catch (e) { return false; }
+  if (COLLAB.active) return true;          // (a shared room: its datasets are the room's)
+  try { return !S.ds.some(ds => !inProgram(ds) && projCounted(ds) && (docOf(ds) ? docDirty(docOf(ds)) : true)); } catch (e) { return false; }
 }
 /** After a drawing: the marker follows, a moment later (once for a burst of drawings). */
 function projTouch() { if (!PROJ.timer) PROJ.timer = setTimeout(projCheck, 250); }
@@ -18557,32 +18974,77 @@ function projCheck() {
   try { PROJ.dirty = projDirty(); } catch (e) { console.error(e); }
   projShow();
 }
-/** The project's name in the top bar and in the window's title, with "●" while it has unsaved changes. */
+/** The file of the dataset in front in the top bar and in the window's title, with "●" while it has changes that are not
+    in it; "●" on every row of the list whose dataset holds something that is in no file; Save says the state of the
+    one in front. */
 function projShow() {
-  const exp = projExperiment();
-  const on = !COLLAB.active && (!!PROJ.name || S.ds.some(projCounted)), name = PROJ.name || (exp ? exp.name.replace(/\.pkd$/i, '') : L('Untitled project')), dirty = on && PROJ.dirty;
-  const sig = [on, dirty, name, S.lang, PROJ.dl].join('\u0001');
+  const ds = curDS(), doc = docOf(ds), prog = !!ds && inProgram(ds);
+  const loose = !!ds && !doc && !prog && projCounted(ds);
+  const on = !COLLAB.active && !!ds && !prog && (!!doc || loose);
+  const name = doc ? doc.name || L('Untitled project') : loose ? ds.name : '';
+  const dirty = on && PROJ.dirty;
+  // the rows: each file looked at once
+  const seen = new Map(), unsaved = new Set();
+  for (const d of S.ds) {
+    let u = false;
+    try {
+      if (COLLAB.active) u = false;
+      else if (inProgram(d)) u = unsavedInProgram(d);
+      else if (projCounted(d)) {
+        const f = docOf(d);
+        if (!f) u = true;
+        else { if (!seen.has(f)) seen.set(f, docDirty(f) || !!f.dl); u = seen.get(f); }
+      }
+    } catch (e) { u = false; }
+    if (u) unsaved.add(d.id);
+  }
+  const rowsSig = [...unsaved].join(',');
+  const sig = [on, dirty, name, loose, S.lang, doc ? doc.dl : '', doc ? doc.kind : '', rowsSig].join('\u0001');
   if (sig === PROJ.sig) return;
   PROJ.sig = sig;
+  PROJ.unsaved = unsaved;
+  for (const row of (typeof $$ === 'function' ? $$('#dsTabs .ds-tab[data-i]') : [])) { const d = S.ds[+row.dataset.i]; row.classList.toggle('unsaved', !!d && unsaved.has(d.id)); }
+  const exp = doc && doc.kind === 'exp';
   const el = $('#projName');
   if (el) {
     el.hidden = !on;
     el.classList.toggle('dirty', dirty);
-    el.innerHTML = (dirty ? '<span class="dot" aria-hidden="true">●</span>' : '') + `<span class="nm">${esc(name)}</span>`;
-    el.title = exp ? L('An experiment file: Save writes the analysis into it (the measured data are not changed)') + (dirty ? ' · ' + L('Changes not saved yet') : '') : dirty ? L('Changes not saved yet') : PROJ.dl ? L('Downloaded as {0} (not confirmed)', PROJ.dl) : PROJ.name ? L('All changes are saved') : L('Not saved as a project file yet');
+    el.innerHTML = (dirty ? '<span class="dot" aria-hidden="true">●</span>' : '') + `<span class="nm">${esc(name)}</span>` + (loose ? `<span class="nf">${esc(L('not in a file yet'))}</span>` : '');
+    el.title = loose ? L('This dataset is in no file yet: Save asks where to keep it') : exp ? L('An experiment file: Save writes the analysis into it (the measured data are not changed)') + (dirty ? ' · ' + L('Changes not saved yet') : '') : dirty ? L('Changes not saved yet') : doc && doc.dl ? L('Downloaded as {0} (not confirmed)', doc.dl) : L('All changes are saved');
   }
   document.title = (on ? (dirty ? '● ' : '') + name + ' · ' : '') + L('Plate Kinetics Analysis') + ' · ' + APP.version;
+  // Save itself says it: highlighted while the file in front has changes that are not in it, "Saved ✓" when all of it
+  // is in its file (a download that is not confirmed is no file that keeps it)
+  const sb = $('#btnSave'), sp = sb ? sb.parentElement : null;
+  if (sb && sb.classList) {
+    const kept = on && !dirty && !!doc && !doc.dl;
+    sb.classList.toggle('is-saved', kept);
+    if (sp && sp.classList && sp.classList.contains('save-split')) sp.classList.toggle('need-save', dirty);
+    sb.title = dirty ? L('Changes not saved yet: Save puts them into the file (Ctrl+S)') : kept ? L('All changes are saved (Ctrl+S saves again)') : L('Save this dataset into its file (Ctrl+S); the arrow: Save as…, Save all');
+  }
   if (typeof fitTabs === 'function') fitTabs();
+}
+/** A short glow of Save after it saved. */
+function projFlash() {
+  try {
+    const b = $('#btnSave');
+    if (!b || !b.classList) return;
+    b.classList.remove('just-saved');
+    void b.offsetWidth;
+    b.classList.add('just-saved');
+    setTimeout(() => b.classList.remove('just-saved'), 1000);
+  } catch (e) { /* no button */ }
 }
 /** Whether a file picker of the File System Access API can be used here (not in a frame of another site). */
 function fsPicker(name) {
   if (PROJ.noApi || typeof window[name] !== 'function') return false;
   try { return window.top === window.self || !!window.top.location.href; } catch (e) { return false; }
 }
-/** The name a new project file is offered under: the project's, or the first dataset's with today's date. */
-function projSuggest() {
-  const ds = S.ds.find(projCounted) || S.ds[0];
-  return (PROJ.name ? safeName(PROJ.name) : safeName((ds ? ds.name : L('project')) + '_' + dateTag())) + '.pkd';
+/** The name a new file is offered under: its own, or its (first) dataset's with today's date. */
+function projSuggest(list, doc) {
+  if (doc === undefined) { doc = docOf(curDS()); list = doc ? docSets(doc) : [curDS()].filter(Boolean); }
+  const ds = (list || []).find(projCounted) || (list || [])[0] || curDS() || S.ds[0];
+  return (doc && doc.name ? safeName(doc.name) : safeName((ds ? ds.name : L('project')) + '_' + dateTag())) + '.pkd';
 }
 /** Leave to write a file the user picked: asked for when the browser has not given it (yet). */
 async function writable(h) {
@@ -18650,42 +19112,92 @@ function projCommit() {
   if (!a || a.tagName !== 'INPUT' || !/^(text|search|number|)$/.test(a.type || '') || (a.closest && a.closest('.modal-back'))) return;
   try { a.blur(); if (a.isConnected) a.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
 }
-/** "Save project" (as === true: "Save as…"). Resolves to true when the project is in its file, 'download' when it was
-    handed to the browser as a download (whether it was kept there is not known), false when nothing was saved. */
+/** Save (Ctrl+S): the file of the dataset in front (as === true: "Save as…"). Resolves as saveFor does. */
 async function saveProject(as) {
-  if (!S.ds.length) { toast('Nothing to save'); return false; }
+  const ds = curDS();
+  if (!S.ds.length || !ds) { toast('Nothing to save'); return false; }
+  return saveFor(ds, as);
+}
+/** Saves the file of ds - with every dataset of that file -, or ds into a file of its own when it is in none. Resolves to
+    true when it is in its file, 'download' when it was handed to the browser as a download (whether it was kept there is
+    not known), false when nothing was saved. A shared room: every dataset in one project file, as ever. */
+async function saveFor(ds, as) {
+  if (COLLAB.active) return saveAllInOne();
+  if (inProgram(ds)) {
+    // an experiment of the instrument program: the program saves it ("Save as…": a copy of the dataset in a file of its own)
+    if (as === true) return saveDatasetFile(ds);
+    if (typeof S.saveInProgram === 'function') { try { S.saveInProgram(ds); } catch (e) { console.error(e); } }
+    return true;
+  }
+  const doc = docOf(ds);
+  if (doc && doc.kind === 'exp') { const ok = await saveExperiment(doc.src, as); if (ok) projFlash(); return ok; }
+  return saveDocFile(doc, doc ? docSets(doc) : [ds], as);
+}
+/** Never a project over an experiment file, nor into the file of other datasets that are open: said, and true. */
+async function writesOver(h, doc) {
+  for (const d of DOCS) {
+    if (d === doc || !d.handle || !docSets(d).length) continue;
+    if (await sameFile(h, d.handle)) { toast(L('“{0}” is the file of other datasets that are open: choose another name', h.name), 8000); return true; }
+  }
+  try {
+    const f = await h.getFile();
+    if (f && f.size > 0) {
+      const z = await pkZipOf(f);
+      if (z && z.has('run.json') && z.has('info.json')) { toast(L('“{0}” is an experiment file: a project is never saved over it. Choose another name.', h.name), 8000); return true; }
+    }
+  } catch (e) { /* a new file, or one that cannot be read: it is written as asked */ }
+  return false;
+}
+/** The most a project's project.json may hold for the page to open it again (as pkZip reads an entry). */
+const PROJ_MAX_TEXT = 256 * 1024 * 1024;
+/** Writes a project file of list (its file doc, or a new one: asked where) - "Save" of a project file, of a dataset in
+    no file, and "Save all in one project file…" (o.room: a shared room's, kept apart from the room). */
+async function saveDocFile(doc, list, as, o) {
+  o = o || {};
   if (PROJ.busy) return false;
   PROJ.busy = true;
   try {
     projCommit();
-    // one experiment alone: its own file (saveExperiment); anything else: a project .pkd
-    const exp = projExperiment();
-    if (exp) return await saveExperiment(exp, as);
-    const fp = projFp(), data = await projectPk(JSON.stringify(projectObj()), S.ds.length);
-    if (typeof DESK !== 'undefined' && DESK.active() && window.PKHost && window.PKHost.standalone) {
-      // the desktop program: its window writes the file (the one it knows for this project, else it asks where), and
-      // what was written is the saved state from now on, as below
-      const r = await DESK.saveNative(as === true, data);
-      if (!r || !r.ok) { if (r && r.error && !r.cancelled) toast(L('Not saved: {~0}', r.error), 6000); return false; }
-      PROJ.handle = null; PROJ.stamp = ''; PROJ.dl = '';
-      PROJ.base = fp; S.dirty = false;
+    if (!list.length) { toast('Nothing to save'); return false; }
+    const json = withDs(list, () => JSON.stringify(projectObj()));
+    // a file the page could not open again is not made: said before anything is asked
+    if (json.length > PROJ_MAX_TEXT) { toast(L('Not saved: the datasets are too large for one file ({0} MB). Save them in several files.', Math.round(json.length / 1048576)), 10000); return false; }
+    const fp = fpOf(list), data = await projectPk(json, list.length), suggested = projSuggest(list, doc);
+    const done = (d, how) => {
+      if (o.room) return how;
+      attachDoc(list, d);
+      d.base = fpOf(docSets(d));
+      if (projClean()) S.dirty = false;
       projKeep();
       projCheck();
+      projFlash();
+      return how;
+    };
+    if (typeof DESK !== 'undefined' && DESK.active() && window.PKHost && window.PKHost.standalone) {
+      // the desktop program: its window writes the file (the one it knows for this file, else it asks where; it never
+      // writes a project over an experiment file)
+      const r = await DESK.saveNative(as === true || !doc || doc.old ? '' : doc.path, data, suggested);
+      if (!r || !r.ok) { if (r && r.error && !r.cancelled) toast(L('Not saved: {~0}', r.error), 6000); return false; }
+      const d = o.room ? null : doc || newDoc();
+      if (d) {
+        d.path = String(r.path || ''); d.handle = null; d.stamp = ''; d.dl = ''; d.old = false;
+        d.name = String(r.name || r.path || '').replace(/^.*[\\/]/, '').replace(/\.(?:pkd|json|pkproj|pka)$/i, '') || d.name;
+      }
       toast(L('Saved to {0}', r.name || r.path));
-      return true;
+      return d ? done(d, true) : true;
     }
-    // (a project file of before - JSON, PROJ.old - is not written over with a .pkd: Save asks where, as the first time)
-    let h = as === true || PROJ.old ? null : PROJ.handle;
+    // (a project file of before - JSON, old - is not written over with a .pkd: Save asks where, as the first time)
+    let h = as === true || !doc || doc.old ? null : doc.handle;
     if (h) {
-      // the current file: still there, and not written by anything else since it was opened or saved here
+      // its file: still there, and not written by anything else since it was opened or saved here
       let now = '';
       try { await writable(h); now = await fileStamp(h); }
       catch (e) {
         if (!(e && e.name === 'NotFoundError')) { if (!(e && e.name === 'AbortError')) toast(L('Not saved: {~0}. “Save as…” can save it somewhere else.', fileProblem(e)), 8000); return false; }
         toast(L('“{0}” is no longer there (moved or deleted): choose where to save it', h.name), 6000);
-        PROJ.handle = null; PROJ.stamp = ''; h = null;
+        doc.handle = null; doc.stamp = ''; h = null;
       }
-      if (h && PROJ.stamp && now !== PROJ.stamp) {
+      if (h && doc.stamp && now !== doc.stamp) {
         const a = await askBox('The file was changed elsewhere', L('“{0}” was changed after it was opened or saved here (in another window, by another program or by someone else). Saving now replaces those changes.', h.name),
           [['as', 'Save as…', true], ['over', 'Overwrite'], ['cancel', 'Cancel']]);
         if (a === 'as') h = null;
@@ -18693,8 +19205,9 @@ async function saveProject(as) {
       }
     }
     if (!h) {
-      h = await pickSave(projSuggest(), PROJ.handle);
+      h = await pickSave(suggested, doc && doc.handle);
       if (h === null) return false;
+      if (h && await writesOver(h, doc)) return false;
     }
     if (h) {
       try { await writeHandle(h, data); }
@@ -18702,40 +19215,68 @@ async function saveProject(as) {
         if (!(e && e.name === 'AbortError')) toast(L('Not saved: {~0}. “Save as…” can save it somewhere else.', fileProblem(e)), 8000);
         return false;
       }
-      PROJ.handle = h; PROJ.dl = ''; PROJ.old = false;
-      PROJ.name = String(h.name || '').replace(/\.(?:pkd|json|pkproj|pka)$/i, '') || PROJ.name;
-      try { PROJ.stamp = await fileStamp(h); } catch (e) { PROJ.stamp = ''; }
+      const d = o.room ? null : doc || newDoc();          // (Save as…: the new file is the file of these datasets from now on)
+      if (d) {
+        d.handle = h; d.dl = ''; d.old = false; d.path = '';
+        d.name = String(h.name || '').replace(/\.(?:pkd|json|pkproj|pka)$/i, '') || d.name;
+        try { d.stamp = await fileStamp(h); } catch (e) { d.stamp = ''; }
+      }
       toast(L('Saved to {0}', h.name));
-    } else {
-      const file = projSuggest();
-      if (!(await saveFile(file, data))) return false;
-      PROJ.name = file.replace(/\.pkd$/i, '');
-      PROJ.dl = file;                     // (the marker says so; leaving the page still asks while autosave is not safe)
-      PROJ.old = false; PROJ.handle = null;
-      projHint();
+      return d ? done(d, true) : true;
     }
-    PROJ.base = fp; S.dirty = false;
-    projKeep();
-    projCheck();
-    return h ? true : 'download';
+    if (!(await saveFile(suggested, data))) return false;
+    const d = o.room ? null : doc || newDoc();
+    if (d) { d.name = suggested.replace(/\.pkd$/i, ''); d.dl = suggested; d.old = false; d.handle = null; d.path = ''; }
+    projHint();
+    return d ? done(d, 'download') : 'download';
   } finally { PROJ.busy = false; }
 }
-/** "Save this dataset…": a project file of that dataset alone (its names, groups, notes, settings; a spliced dataset
-    with its joined data and recipe). It always asks where (or downloads); the project's file and its marker stay as
-    they are. which: the dataset (or its index). */
+/** "Save all": every file with changes that are not in it, then each dataset with work that is in no file (asked where,
+    one after the other; a question cancelled ends it there); the instrument program saves its experiments. Resolves to
+    true when all of it is in files, 'download' when some went as downloads, false when something was not saved. */
+async function saveAll() {
+  if (COLLAB.active) return saveAllInOne();
+  projCommit();
+  try { if (typeof S.saveAllElsewhere === 'function') S.saveAllElsewhere(); } catch (e) { /* the program saves by itself a moment later */ }
+  let n = 0, dl = false;
+  const seen = new Set();
+  for (const ds of S.ds.slice()) {
+    if (!S.ds.includes(ds) || inProgram(ds) || !projCounted(ds)) continue;
+    const doc = docOf(ds);
+    if (doc) { if (seen.has(doc)) continue; seen.add(doc); if (!docDirty(doc)) continue; }
+    const ok = await saveFor(ds);
+    if (!ok) { if (n) toast(L('Saved {0:file}; the rest is not saved', n), 6000); return false; }
+    n++;
+    if (ok === 'download') dl = true;
+    if (doc) seen.add(docOf(ds));
+  }
+  if (!n) toast(L('Everything is saved already'));
+  else if (n > 1) toast(L('Saved {0:file}', n));
+  return dl ? 'download' : true;
+}
+/** "Save all in one project file…": every dataset (an instrument program's experiments not: the program keeps them) in one
+    new file, asked where; it is their file from then on (a dataset of an experiment file stays with that file). */
+async function saveAllInOne() {
+  const list = S.ds.filter(projCounted);
+  if (!list.length) { toast('Nothing to save'); return false; }
+  return saveDocFile(null, list, true, { into: true, room: COLLAB.active });
+}
+/** "Save a copy of this dataset…": a project file of that dataset alone (its names, groups, notes, settings; a spliced
+    dataset with its joined data and recipe). It always asks where (or downloads); the dataset's own file and the
+    markers stay as they are. which: the dataset (or its index). */
 async function saveDatasetFile(which) {
   const ds = typeof which === 'number' ? S.ds[which] : which;
   if (!ds || !S.ds.includes(ds)) return false;
   projCommit();
-  const keep = { ds: S.ds, cur: S.cur };
-  let json;
-  try { S.ds = [ds]; S.cur = 0; json = JSON.stringify(projectObj()); } finally { S.ds = keep.ds; S.cur = keep.cur; }
-  const text = await projectPk(json, 1), name = safeName(ds.name + '_' + dateTag()) + '.pkd';
-  const h = await pickSave(name, PROJ.handle);
+  const json = withDs([ds], () => JSON.stringify(projectObj()));
+  const text = await projectPk(json, 1), name = safeName(ds.name + '_' + dateTag()) + '.pkd', own = docOf(ds);
+  const h = await pickSave(name, own && own.handle);
   if (h === null) return false;
   if (h) {
-    // never into the project's own file: it would hold this dataset alone, and the page would still say all is saved
-    if (await sameFile(h, PROJ.handle)) { toast(L('That is the file of the project itself: choose another name for the dataset'), 8000); return false; }
+    // never into a file that is open (its own: it would hold this dataset alone, and the page would still say all is
+    // saved), nor over an experiment file
+    if (own && own.handle && await sameFile(h, own.handle)) { toast(L('That is the file of the project itself: choose another name for the dataset'), 8000); return false; }
+    if (await writesOver(h, null)) return false;
     try { await writeHandle(h, text); }
     catch (e) {
       if (!(e && e.name === 'AbortError')) toast(L('Not saved: {~0}', fileProblem(e)), 8000);
@@ -18769,40 +19310,47 @@ async function openProjectPick() {
   try { f = await h.getFile(); } catch (e) { toast(L('Cannot open: {~0}', fileProblem(e))); return; }
   await openProjectFile(f, h);
 }
-/** A project was opened: its file is the current one (handle: where Save writes it back; none for a file from the
-    file input, which Save asks about; f: the file as it was read, to notice later writes of others). */
-function projOpened(name, handle, f) {
-  PROJ.handle = handle || null;
-  PROJ.name = String(name || '').replace(/\.(?:pkd|json|pkproj|pka)$/i, '');
-  PROJ.stamp = handle && f && f.lastModified != null ? f.lastModified + '/' + f.size : '';
-  PROJ.base = projFp(); PROJ.dirty = false; S.dirty = false; PROJ.dl = '';
+/** A project file was opened: it is the file of list (default: every dataset that counts; handle: where Save writes it
+    back, none for a file from the file input, which Save asks about; f: the file as it was read, to notice later writes
+    of others; path: where the desktop program's window read it). Resolves to the file (its record). */
+function projOpened(name, handle, f, list, path) {
+  const doc = newDoc({ name: String(name || '').replace(/^.*[\\/]/, '').replace(/\.(?:pkd|json|pkproj|pka)$/i, ''), handle: handle || null, path: path || '',
+    stamp: handle && f && f.lastModified != null ? f.lastModified + '/' + f.size : '' });
+  attachDoc(list || S.ds.filter(projCounted), doc);
+  doc.base = fpOf(docSets(doc));
+  PROJ.dirty = false;
+  if (projClean()) S.dirty = false;
   projKeep();
   projCheck();
+  return doc;
 }
-/** Every dataset of the project was closed: a new start (no file, "Untitled project"; Save asks where again). */
+/** Datasets were closed: the files none of them belongs to any more are forgotten (Save of a dataset of that file again
+    asks where). */
 function projForget() {
-  PROJ.handle = null; PROJ.name = ''; PROJ.stamp = ''; PROJ.dirty = false; PROJ.dl = ''; PROJ.old = false;
-  if (typeof DESK !== 'undefined') DESK.projectPath = '';      // (the desktop program: its Save asks where again, too)
-  try { PROJ.base = projFp(); } catch (e) { PROJ.base = null; }
+  dropEmptyDocs();
   projKeep();
   projShow();
 }
-/** Opening another project while this one has changes that are not in its file: Save, Do not save, Cancel. handle:
-    the file to be opened, when it is known (desk: the same in the desktop program, { path, name }). "Save" saves
-    the project that is open - into its own file -, before the other one takes its place. */
+/** Before other datasets take the place of those on the page (Open project → Replace) while something is in no file:
+    Save all, Do not save, Cancel. handle / desk ({ path, name }): the file to be opened, when it is known - saved into
+    that very file, the page shows what it holds now. */
 function projAskSave(then, handle, desk) {
+  const list = S.ds.filter(ds => !inProgram(ds) && projCounted(ds) && (docOf(ds) ? docDirty(docOf(ds)) : true));
+  const names = list.map(d => '“' + d.name + '”').slice(0, 4).join(', ') + (list.length > 4 ? ' …' : '');
   const m = openModal({ title: 'Unsaved changes',
-    body: `<p style="margin:0;color:var(--ink-2)" translate="no">${esc(L('“{0}” has changes that are not saved. Save them before opening another project?', PROJ.name || L('Untitled project')))}</p>`,
-    foot: '<button class="btn primary" type="button" data-ok>Save</button><button class="btn" type="button" data-skip>Do not save</button><button class="btn" type="button" data-cancel>Cancel</button>' });
+    body: `<p style="margin:0;color:var(--ink-2)" translate="no">${esc(L('{0} have changes that are not saved. Save them before opening another project?', names))}</p>`,
+    foot: '<button class="btn primary" type="button" data-ok>Save all</button><button class="btn" type="button" data-skip>Do not save</button><button class="btn" type="button" data-cancel>Cancel</button>' });
   $('[data-cancel]', m.el).onclick = m.close;
   $('[data-skip]', m.el).onclick = () => { m.close(); then(); };
-  $('[data-ok]', m.el).onclick = () => { m.close(); saveProject().then(async ok => {
+  $('[data-ok]', m.el).onclick = () => { m.close(); saveAll().then(async ok => {
     if (!ok) return;
     // saved into the very file that was to be opened: the page shows what that file holds now
-    if (ok === true && handle && await sameFile(handle, PROJ.handle)) { toast(L('Saved. “{0}” is the file that was to be opened: the page shows what it holds now.', PROJ.handle.name), 8000); return; }
-    if (ok === true && desk && desk.path && typeof DESK !== 'undefined' && DESK.samePath(DESK.projectPath, desk.path)) { toast(L('Saved. “{0}” is the file that was to be opened: the page shows what it holds now.', desk.name || desk.path), 8000); return; }
+    for (const d of DOCS) {
+      if (ok === true && handle && d.handle && await sameFile(handle, d.handle)) { toast(L('Saved. “{0}” is the file that was to be opened: the page shows what it holds now.', d.handle.name), 8000); return; }
+      if (ok === true && desk && desk.path && d.path && typeof DESK !== 'undefined' && DESK.samePath(d.path, desk.path)) { toast(L('Saved. “{0}” is the file that was to be opened: the page shows what it holds now.', desk.name || desk.path), 8000); return; }
+    }
     // a download: whether it was kept is not known here, so the datasets are not replaced without a word
-    if (ok === 'download') confirmBox('Open project', esc(L('Was “{0}” downloaded and kept? Opening the other project replaces the datasets on this page.', PROJ.name + '.pkd')), 'Open', then);
+    if (ok === 'download') confirmBox('Open project', esc(L('Was every file downloaded and kept? Opening the other project replaces the datasets on this page.')), 'Open', then);
     else then();
   }); };
 }
@@ -18834,63 +19382,80 @@ async function projStore(rec) {
     });
   } finally { db.close(); }
 }
-/** Keeps the project's name, file and saved state for the next start of the page (never in a shared room). */
+/** Keeps the project files that are open - names, files, the state they were saved in, their datasets - for the next start
+    of the page (never in a shared room; an experiment file is not kept: its bytes are not either). */
 function projKeep() {
   if (COLLAB.active) return;
-  const rec = { name: PROJ.name, hash: PROJ.base == null ? '' : projHash(PROJ.base), stamp: PROJ.stamp, handle: PROJ.handle || null, at: Date.now(), v: 2, dl: PROJ.dl || '', old: !!PROJ.old };
+  const docs = DOCS.filter(d => d.kind === 'project').map(d => ({ d, list: docSets(d) })).filter(x => x.list.length)
+    .map(({ d, list }) => ({ name: d.name, hash: d.base == null ? '' : projHash(d.base), stamp: d.stamp, handle: d.handle || null, dl: d.dl || '', old: !!d.old, ds: list.map(x => x.id) }));
+  const rec = { v: 3, at: Date.now(), docs };
   projStore(rec).catch(() => {
-    if (!rec.handle) return;
-    rec.handle = null; rec.stamp = '';                 // a file that cannot be kept: its name and state at least
-    projStore(rec).catch(() => { /* no storage: after a reload the project is untitled */ });
+    if (!docs.some(x => x.handle)) return;
+    for (const x of docs) { x.handle = null; x.stamp = ''; }          // files that cannot be kept: their names and states at least
+    projStore(rec).catch(() => { /* no storage: after a reload the datasets are in no file */ });
   });
 }
-/** The session autosave restored: its project's name and file come back, and "●" when the session holds changes that
-    are not in that file (also when it was never saved into one). */
+/** The session autosave restored: its project files come back with their datasets, and "●" where a dataset holds changes
+    that are not in its file. A record of before (one project for all the datasets, v 2 or none) is that one file. */
 async function projResume() {
   let rec = null;
-  try { rec = await projStore(); } catch (e) { return; }      // no storage: as before (no name, no marker)
+  try { rec = await projStore(); } catch (e) { return; }      // no storage: as before (no files, no marker)
   if (COLLAB.active || !S.ds.some(projCounted)) return;
   rec = rec && typeof rec === 'object' ? rec : {};
-  const fp = projFp();
-  PROJ.name = typeof rec.name === 'string' ? rec.name : '';
-  PROJ.handle = rec.handle && typeof rec.handle.createWritable === 'function' ? rec.handle : null;
-  PROJ.stamp = PROJ.handle && typeof rec.stamp === 'string' ? rec.stamp : '';
-  PROJ.dl = typeof rec.dl === 'string' ? rec.dl : '';
-  PROJ.old = !!rec.old && !!PROJ.handle;
-  // (a record of a page of before the grouping layers - no v - was made with the fingerprint of then: projFp(true))
-  const same = !!rec.hash && (rec.hash === projHash(fp) || (rec.v == null && rec.hash === projHash(projFp(true))));
-  PROJ.base = same ? fp : '\u0000' + fp;      // (never equal to what is on the page)
+  const all = S.ds.filter(d => projCounted(d) && !d.pkSrc);
+  const docs = Array.isArray(rec.docs) ? rec.docs : rec.name || rec.handle || rec.hash ? [Object.assign({}, rec, { ds: all.map(d => d.id), before: true })] : [];
+  for (const r of docs) {
+    if (!r || typeof r !== 'object' || !Array.isArray(r.ds)) continue;
+    const list = all.filter(d => r.ds.includes(d.id) && !d.doc);
+    if (!list.length) continue;
+    const handle = r.handle && typeof r.handle.createWritable === 'function' ? r.handle : null;
+    const doc = newDoc({ name: typeof r.name === 'string' ? r.name : '', handle, stamp: handle && typeof r.stamp === 'string' ? r.stamp : '',
+      dl: typeof r.dl === 'string' ? r.dl : '', old: !!r.old && !!handle });
+    attachDoc(list, doc);
+    const fp = fpOf(docSets(doc));
+    // (a record of a page of before the grouping layers - no v - was made with the fingerprint of then: projFp(true))
+    const same = !!r.hash && (r.hash === projHash(fp) || (r.before && r.v == null && r.hash === projHash(fpOf(docSets(doc), true))));
+    doc.base = same ? fp : '\u0000' + fp;      // (never equal to what is on the page)
+  }
   projCheck();
 }
-/** Leaving the page (beforeunload): asks while the project has changes that are not in its file. */
+/** Leaving the page (beforeunload): asks while something is in no file. */
 function projUnload(e) {
   // (saved as a download only - whether it was kept is not known - and no safe autosave either: still asked)
-  const unsure = !!PROJ.dl && !COLLAB.active && !(typeof AUTOSAVE !== 'undefined' && typeof AUTOSAVE.safe === 'function' && AUTOSAVE.safe());
+  const unsure = !COLLAB.active && DOCS.some(d => d.dl && docSets(d).length) && !(typeof AUTOSAVE !== 'undefined' && typeof AUTOSAVE.safe === 'function' && AUTOSAVE.safe());
   if (!S.ds.length || (projClean() && !unsure)) return false;
   e.preventDefault(); e.returnValue = '';
   return true;
 }
-/** The arrow beside Save: "Save as…". */
+/** The arrow beside Save: Save as… (the file of the dataset in front), Save all, Save all in one project file…. */
 function projMenu(anchor) {
   if (popEl && popEl.classList.contains('save-menu')) { closePop(); return; }
-  const keys = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⇧⌘S' : 'Ctrl+Shift+S';
-  const html = `<button class="mi" type="button" role="menuitem" data-act="saveas">${esc(L('Save as…'))}<span class="kb" translate="no">${keys}</span></button>` +
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  const kb = keys => `<span class="kb" translate="no">${keys}</span>`;
+  const html = `<button class="mi" type="button" role="menuitem" data-act="saveas">${esc(L('Save as…'))}${kb(mac ? '⇧⌘S' : 'Ctrl+Shift+S')}</button>` +
+    `<button class="mi" type="button" role="menuitem" data-act="saveall">${esc(L('Save all'))}${kb(mac ? '⌥⌘S' : 'Ctrl+Alt+S')}</button>` +
+    `<button class="mi" type="button" role="menuitem" data-act="allinone">${esc(L('Save all in one project file…'))}</button>` +
     (fsPicker('showSaveFilePicker') ? '' : `<p class="hint mi-note">${esc(L('This browser downloads a new file at every save'))}</p>`);
   const el = openPop(anchor, html, p => { p.classList.add('ds-menu', 'save-menu'); p.setAttribute('role', 'menu'); });
-  el.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; closePop(); saveProject(true); });
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    closePop();
+    if (b.dataset.act === 'saveall') saveAll();
+    else if (b.dataset.act === 'allinone') saveAllInOne();
+    else saveProject(true);
+  });
   const first = $('.mi', el);
   if (first) try { first.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
 }
 function setupProjectFile() {
   const save = $('#btnSave'), more = $('#btnSaveMore');
-  if (save && !fsPicker('showSaveFilePicker')) save.title = 'Save the data, names, groups and settings as a project file (Ctrl+S). This browser downloads a new file at every save.';
+  if (save && !fsPicker('showSaveFilePicker')) save.title = 'Save this dataset into its file (Ctrl+S). This browser downloads a new file at every save.';
   if (more) more.addEventListener('click', e => projMenu(e.currentTarget));
   projShow();
 }
-/* desk (the desktop program): { path, name } of the file, when its window handed it over. The path becomes the file
-   that Save writes (DESK.projectPath) only when the project has taken the place of what was open - never when it was
-   added, the question was cancelled or the file could not be opened; a project that replaces everything without a
-   path (dropped, picked in the page) leaves none, so that Save asks where. */
+/* desk (the desktop program): { path, name } of the file, when its window handed it over: the path is where Save writes
+   the file of the datasets it brings (none for a file dropped or picked in the page: Save asks where). */
 async function openProjectFile(f, handle, desk) {
   try {
     // looked at before anything is asked: a file that is no project must not offer to replace the datasets
@@ -18908,16 +19473,26 @@ async function openProjectFile(f, handle, desk) {
     const goReplace = () => {
       try {
         loadProject(o);
-        projOpened(f.name, handle, f);
-        PROJ.old = !zip && !!handle;            // (a project file of before: Save makes a .pkd, where the user says)
+        nameFromFile(S.ds, f.name);          // (one dataset alone: the file's name)
+        const doc = projOpened(f.name, handle, f, S.ds.filter(projCounted), desk && desk.path ? String(desk.path) : '');
+        doc.old = !zip && !!handle;            // (a project file of before: Save makes a .pkd, where the user says)
         projKeep();
-        if (typeof DESK !== 'undefined') DESK.projectPath = desk && desk.path ? String(desk.path) : '';
         toast('Project opened');
       } catch (e) { toast(L('Cannot open: {~0}', e.message)); }
     };
-    const goAdd = () => {
+    const goAdd = async () => {
       try {
-        const told = {}, n = appendProject(o, told);
+        const before = new Set(S.ds), told = {}, n = appendProject(o, told), added = S.ds.filter(d => !before.has(d));
+        if (n === 1) { nameFromFile(S.ds.slice(-1), f.name); inv('tabs'); }          // (one dataset alone: the file's name)
+        // the file is theirs (Save writes it back), unless it is the file of datasets open already: then they are a copy
+        // in no file (Save asks where), so that two of them never write the same file
+        let taken = false;
+        for (const d of DOCS) {
+          if (handle && d.handle && await sameFile(handle, d.handle)) taken = true;
+          if (desk && desk.path && d.path && typeof DESK !== 'undefined' && DESK.samePath(d.path, desk.path)) taken = true;
+        }
+        if (!taken) { const doc = projOpened(f.name, handle, f, added.filter(projCounted), desk && desk.path ? String(desk.path) : ''); doc.old = !zip && !!handle; projKeep(); }
+        else projCheck();
         toast(L('Added {0:dataset} from “{1}” (existing datasets kept)', n, shown) + (told.each ? L('. Its analysis settings differ from those in use, so every dataset keeps its own settings now (Analysis settings → Apply to: each dataset separately)') : ''), told.each ? 9000 : undefined);
       } catch (e) { toast(L('Cannot open: {~0}', e.message)); }
     };
@@ -18929,8 +19504,8 @@ async function openProjectFile(f, handle, desk) {
     if (!hasOpen) { goReplace(); return; }
     // the project that is open already (its file, or every one of its datasets on the page): said so, Replace first
     let again = incoming.every(d => S.ds.some(x => x.id === d.id));
-    try { if (!again && handle && PROJ.handle) again = await sameFile(handle, PROJ.handle); } catch (e) { /* not known: asked as usual */ }
-    if (!again && desk && desk.path && typeof DESK !== 'undefined' && DESK.projectPath) again = DESK.samePath(DESK.projectPath, desk.path);
+    try { for (const d of DOCS) if (!again && handle && d.handle) again = await sameFile(handle, d.handle); } catch (e) { /* not known: asked as usual */ }
+    for (const d of DOCS) if (!again && desk && desk.path && d.path && typeof DESK !== 'undefined') again = DESK.samePath(d.path, desk.path);
     const choice = await askBox(
       'Open project',
       again ? L('This project is already open (“{0}”). Replace the datasets on the page with what the file holds, or add its {1:dataset} once more alongside them?', shown, incoming.length)
@@ -19104,7 +19679,7 @@ function applyDatasetAnalysis(id, a, opt) {
   if (!opt || opt.undo !== false) S.dirty = true;
   AUTOSAVE.touch();
   invAll();
-  if (quiet) { try { PROJ.base = projFp(); projKeep(); } catch (e) { /* looked at again with the next drawing */ } }
+  if (quiet) { try { const d = docOf(ds); if (d) d.base = fpOf(docSets(d)); projKeep(); } catch (e) { /* looked at again with the next drawing */ } }
   return { ok: true, settings };
 }
 
@@ -19160,7 +19735,7 @@ function loadDemo(grouped) {
 
 /* ===================== this browser: theme, autosave, help ===================== */
 /* Choices that belong to the browser rather than to a project, so they are kept out of S.view and of project files. */
-const UI = { theme: 'auto', autosave: true, told: false, themeApplied: false, autoGroup: false, frameColor: FRAME_DEFAULT, frameWidth: 'medium', chartShape: 'wide', settingsOpen: false, side: 'auto' };
+const UI = { theme: 'auto', autosave: true, told: false, themeApplied: false, autoGroup: false, frameColor: FRAME_DEFAULT, frameWidth: 'medium', chartShape: 'wide', dsNames: 'file', settingsOpen: false, side: 'auto', skipEmpty: true, plateCrop: false };
 function loadUi() {
   try {
     const o = JSON.parse(localStorage.getItem('pk.ui.v1') || 'null');
@@ -19172,12 +19747,15 @@ function loadUi() {
     if (FRAME_WIDTHS.includes(o.frameWidth)) UI.frameWidth = o.frameWidth;
     if (['tall', 'wide', 'square'].includes(o.chartShape)) UI.chartShape = o.chartShape;
     if (typeof o.settingsOpen === 'boolean') UI.settingsOpen = o.settingsOpen;
+    if (o.dsNames === 'inner' || o.dsNames === 'file') UI.dsNames = o.dsNames;
     if (['auto', 'open', 'closed'].includes(o.side)) UI.side = o.side;
+    if (typeof o.skipEmpty === 'boolean') UI.skipEmpty = o.skipEmpty;
+    if (typeof o.plateCrop === 'boolean') UI.plateCrop = o.plateCrop;
     UI.told = !!o.told;
   } catch (e) { /* storage unavailable */ }
 }
 function saveUi() {
-  try { localStorage.setItem('pk.ui.v1', JSON.stringify({ theme: UI.theme, autosave: UI.autosave, told: UI.told, autoGroup: UI.autoGroup, frameColor: UI.frameColor, frameWidth: UI.frameWidth, chartShape: UI.chartShape, settingsOpen: UI.settingsOpen, side: UI.side })); } catch (e) { /* storage unavailable */ }
+  try { localStorage.setItem('pk.ui.v1', JSON.stringify({ theme: UI.theme, autosave: UI.autosave, told: UI.told, autoGroup: UI.autoGroup, frameColor: UI.frameColor, frameWidth: UI.frameWidth, chartShape: UI.chartShape, dsNames: UI.dsNames, settingsOpen: UI.settingsOpen, side: UI.side, skipEmpty: UI.skipEmpty, plateCrop: UI.plateCrop })); } catch (e) { /* storage unavailable */ }
 }
 /** 'auto' follows the system (and leaves alone a data-theme set by a host page); 'light' / 'dark' pin it. */
 function applyTheme() {
@@ -19683,7 +20261,7 @@ const PKCollabCore = (() => {
 
 const COLLAB = (() => {
   const BASE = /^\/kinetics(?:\/|$)/.test(typeof location === 'undefined' ? '' : location.pathname) ? '/kinetics/' : '/';
-  const K = PKCollabCore, BUILD = 'pk-v3-20-0-ddcba0ad170e', API = BASE + 'api/collab/rooms';
+  const K = PKCollabCore, BUILD = 'pk-v3-22-0-c4c3792669c3', API = BASE + 'api/collab/rooms';
   const route = new RegExp('^' + BASE + 'share/([A-Za-z0-9_-]{20,128})/?$').exec(typeof location === 'undefined' ? '' : location.pathname);
   const c = { active: !!route, roomId: route ? route[1] : null, state: null, connected: false, closed: false,
     intents: [], conflicts: [], inFlight: null, undoStack: [], redoStack: [], seen: new Set(), deferred: [],
@@ -20350,7 +20928,7 @@ function init() {
     if (COLLAB.active || !S.dirty || !S.ds.some(d => !d.isDemo) || AUTOSAVE.safe()) return;
     e.preventDefault(); e.returnValue = '';
   });
-  setupPlate(); setupSelBar(); setupGroups(); setupSettings(); setupTabs(); setupSplice(); setupSide(); setupLayoutCard(); setupChart(); setupTimeBar(); setupNotes(); setupResults(); setupLayers();
+  setupPlate(); setupSelBar(); setupGroups(); setupSettings(); setupTabs(); setupSplice(); setupSide(); setupDsNames(); setupLayoutCard(); setupChart(); setupTimeBar(); setupNotes(); setupResults(); setupLayers();
   // the analysis settings: a strip across the top of the analysis view, opened and closed from the top bar
   const showSettings = on => { $('#settingsCard').hidden = !on; $('#btnSettings').setAttribute('aria-pressed', String(on)); };
   showSettings(UI.settingsOpen === true);
@@ -20404,9 +20982,9 @@ function init() {
   $('#btnUndo').addEventListener('click', undo);
   $('#btnRedo').addEventListener('click', redo);
 
-  $('#btnSelAll').addEventListener('click', () => selectIds(curDS().order, false));
+  $('#btnSelAll').addEventListener('click', () => selectIds(pickWells(curDS(), curDS().order), false));
   $('#btnSelNone').addEventListener('click', () => selectIds([], false));
-  $('#btnSelInv').addEventListener('click', () => { const ds = curDS(); selectIds(ds.order.filter(id => !ds.sel.has(id)), false); });
+  $('#btnSelInv').addEventListener('click', () => { const ds = curDS(); selectIds(pickWells(ds, ds.order.filter(id => !ds.sel.has(id))), false); });
   $('#btnNamePop').addEventListener('click', e => openNamePop(e.currentTarget));
   $('#btnSelColor').addEventListener('click', e => {
     const ds = curDS();
@@ -20461,6 +21039,7 @@ function init() {
     // Ctrl/⌘+S saves the project (the browser would offer to save the page, without the data)
     // (with Shift: Save as…)
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (!$('.modal-back')) saveProject(e.shiftKey); return; }
+    if ((e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (!$('.modal-back')) saveAll(); return; }
     if ($('.modal-back')) return;
     const tag = (e.target.tagName || '').toLowerCase();
     const typing = (tag === 'input' && !/^(checkbox|radio|button|submit|reset|range|color|file)$/i.test(e.target.type || '')) || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
@@ -20544,7 +21123,7 @@ function pkDatasetInput(run, ci, n, info) {
     series.push({ id: w.id, y: numbers(w.y, 1), ovf: 0 });
   }
   const filters = run.channels.length !== 1 ? '' : info.excitation && info.emission ? info.excitation + '/' + info.emission : info.excitation || '';
-  const kind = /^Archimed/i.test(run.key) ? ['Archimed', 'RocGene Archimed'] : /^Omega/i.test(run.key) ? ['Omega', 'BMG Omega'] : ['Plate Kinetics Live', ''];
+  const kind = /^Archimed/i.test(run.key) ? ['Archimed', 'RocGene Archimed'] : /^Omega/i.test(run.key) ? ['Omega', 'BMG Omega'] : /^CFX/i.test(run.key) ? ['CFX Manager', 'Bio-Rad CFX'] : ['Plate Kinetics Live', ''];
   // when the run started (its times count from there), as the clock of the instrument PC read it: a zone the text may
   // carry is left out, as every start the page compares is such a clock time (splicing by actual time)
   const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)(?::(\d\d))?/.exec(info.startedAt);
@@ -20605,10 +21184,8 @@ function openPkRun(json, o) {
   // (its saved settings made every dataset keep its own: said, as "Add to current workspace" says it)
   if (!wasEach && S.each) more += L('. Its analysis settings differ from those in use, so every dataset keeps its own settings now (Analysis settings → Apply to: each dataset separately)');
   // an experiment file opened on its own is the workspace's file: nothing to save yet (its analysis is in it)
-  if (o.src && typeof projExperiment === 'function' && projExperiment() === o.src) {
-    PROJ.handle = null; PROJ.name = ''; PROJ.stamp = ''; PROJ.dl = ''; PROJ.old = false;
-    if (typeof DESK !== 'undefined') DESK.projectPath = '';
-    try { PROJ.base = projFp(); PROJ.dirty = false; S.dirty = false; } catch (e) { /* the marker follows at the next look */ }
+  if (o.src && typeof docOf === 'function') {
+    try { const d = docOf(created[0]); d.base = fpOf(docSets(d)); d.dl = ''; if (projClean()) S.dirty = false; } catch (e) { /* the marker follows at the next look */ }
   }
   invAll();
   toast((created.length > 1 ? L('Imported {0:dataset}', created.length) : L('Imported “{0}”', created[0].name)) + more, more ? 8000 : undefined);
@@ -20660,11 +21237,10 @@ async function openPkZip(zip, name, where) {
     stamp: w.handle && w.file && w.file.lastModified != null ? w.file.lastModified + '/' + w.file.size : '' };
   return openPkRun(await zip.json('run.json'), { name: file, info: await zip.json('info.json'), analysis, src });
 }
-/** The experiment file the workspace is, when it is one experiment alone; else null. */
+/** The experiment file of the dataset in front (its pkSrc), or null. */
 function projExperiment() {
-  const list = S.ds.filter(projCounted);
-  const src = list.length ? list[0].pkSrc : null;
-  return src && list.every(d => d.pkSrc === src) ? src : null;
+  const d = docOf(curDS());
+  return d && d.kind === 'exp' ? d.src : null;
 }
 /** In the data folder of an instrument program (…\PlateKineticsLive-data\…): that program writes it. */
 const pkManaged = path => /[\\/]PlateKineticsLive(?:-Archimed)?-data[\\/]/i.test(String(path || ''));
@@ -20700,12 +21276,12 @@ function pkWithAnalysis(src, a) {
     as…"). Resolves as saveProject does. */
 async function saveExperiment(exp, as) {
   const front = curDS(), ds = front && front.pkSrc === exp ? front : S.ds.find(d => d.pkSrc === exp);
-  const a = getDatasetAnalysis(ds.id), fp = projFp();
+  const a = getDatasetAnalysis(ds.id), doc = docOf(ds), fp = fpOf(docSets(doc));
   const done = name => {
-    PROJ.handle = null; PROJ.stamp = ''; PROJ.dl = ''; PROJ.old = false;
-    if (typeof DESK !== 'undefined') DESK.projectPath = '';
-    PROJ.name = String(name || exp.name).replace(/\.pkd$/i, '');
-    PROJ.base = fp; S.dirty = false;
+    doc.dl = '';
+    doc.name = String(name || exp.name).replace(/\.pkd$/i, '');
+    doc.base = fp;
+    if (projClean()) S.dirty = false;
     projKeep();
     projCheck();
   };
@@ -20765,7 +21341,7 @@ async function saveExperiment(exp, as) {
   }
   if (!(await saveFile(exp.name, data))) return false;
   done(exp.name);
-  PROJ.dl = exp.name;
+  doc.dl = exp.name;
   projHint();
   projCheck();
   return 'download';
@@ -20812,10 +21388,8 @@ async function takeOwnFiles(files) {
   const rest = [];
   for (const f of files) {
     let own = false;
-    if (!window.SAAShell) {
-      try { own = await openOwnFile(f); }
-      catch (e) { own = true; toast(L('Cannot open: {~0}', e && e.message ? e.message : String(e)), 6000); }
-    }
+    try { own = await openOwnFile(f); }
+    catch (e) { own = true; toast(L('Cannot open: {~0}', e && e.message ? e.message : String(e)), 6000); }
     if (!own) rest.push(f);
   }
   return rest;
@@ -20824,7 +21398,6 @@ async function takeOwnFiles(files) {
 /* ---------- desktop app bridge (WebView2 standalone Plate Kinetics Analysis & Plate Kinetics Live) ---------- */
 const DESK = {
   recent: [],
-  projectPath: '',           // the file of the project that is open, when the window knows it: where Save writes ('' = Save asks)
   update: null,
   autoUpdate: null,          // whether the window checks for updates at its start (PKHost.autoUpdate, then the last "auto" it said)
   ready: false,
@@ -20896,9 +21469,9 @@ const DESK = {
   /** "Update now": the window closes when the installer starts, so changes that are in no file are asked about first. */
   async installUpdate(version) {
     if (S.ds.length && !projClean()) {
-      const a = await askBox('Unsaved changes', L('The program closes to install the update. “{0}” has changes that are not saved.', PROJ.name || L('Untitled project')),
-        [['save', L('Save and update'), true], ['go', L('Update without saving'), false], ['', L('Cancel'), false]]);
-      if (a === 'save') { if ((await saveProject()) !== true) return; }
+      const a = await askBox('Unsaved changes', L('The program closes to install the update. Some datasets have changes that are not saved.'),
+        [['save', L('Save all and update'), true], ['go', L('Update without saving'), false], ['', L('Cancel'), false]]);
+      if (a === 'save') { if ((await saveAll()) !== true) return; }
       else if (a !== 'go') return;
     }
     DESK.post({ cmd: 'installUpdate', version });
@@ -20946,14 +21519,14 @@ const DESK = {
   },
   /** Asks the window to write the project (as: "Save as…", or no file is known: it asks where). Resolves to its
       answer { ok, path, name, cancelled, error }, or null when it could not be asked. */
-  saveNative(as, text) {
+  saveNative(path, text, suggestedName) {
     return new Promise(resolve => {
       DESK.pendingSave = resolve;
-      // (a project file of before - .json, .pkproj - is not written over with a .pkd: the window asks where)
+      // (path '': the window asks where; a project file of before - .json, .pkproj - is not written over with a .pkd)
       const ok = DESK.post({
         cmd: 'saveProjectFile',
-        path: as || !/\.pkd$/i.test(DESK.projectPath || '') ? '' : DESK.projectPath,
-        suggestedName: projSuggest(),
+        path: /\.pkd$/i.test(path || '') ? path : '',
+        suggestedName: suggestedName || projSuggest(),
         base64: text instanceof Uint8Array ? bytesB64(text) : undefined,
         text: typeof text === 'string' ? text : undefined
       });
@@ -21091,7 +21664,6 @@ const DESK = {
       else if (m.cmd === 'openLocalBatch') DESK.later(() => DESK.openIncomingBatch(m.files));
       else if (m.cmd === 'openRun' && h.standalone) DESK.later(() => DESK.openIncomingFile(Object.assign({ kind: 'pk' }, m)));
       else if (m.cmd === 'projectSaved') {
-        if (m.ok && m.path) { DESK.projectPath = m.path; PROJ.name = String(m.name || '').replace(/\.(pkd|pkproj|pka|json)$/i, '') || PROJ.name; }
         if (DESK.pendingSave) { const fn = DESK.pendingSave; DESK.pendingSave = null; fn(m); }
       }
       else if (m.cmd === 'analysisSaved') { if (DESK.pendingAnalysis) { const fn = DESK.pendingAnalysis; DESK.pendingAnalysis = null; fn(m); } }
