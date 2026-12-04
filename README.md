@@ -2,25 +2,35 @@
 
 **English** · [中文](README.zh-CN.md)
 
-**Version 3.23.0** · hx_mao · MIT license
+**Version 3.24.3** · hx_mao · MIT license
 
 Analyze kinetic curves from 96- and 384-well plates: import instrument files and spreadsheets, group the wells (in several
 layers if needed), calculate lag time, T50 and other curve parameters, compare groups with statistical tests, and export
 figures, tables and reports. The whole application is one HTML file that runs in the browser, also offline, and as a
 Windows desktop program.
 
-**[Open the web application](https://tools.fow.mobi/kinetics/)** · **[Download v3.23.0](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.23.0)** · **[Report an issue](https://github.com/hengxu2010/plate-kinetics-analysis/issues)**
+## Links
+
+| What | Address |
+| --- | --- |
+| Use it in the browser (nothing to install) | https://kinetics.synsaa.com/ |
+| Download the latest version (Windows desktop program, portable zip, one-file HTML for offline use) | https://github.com/hengxu2010/plate-kinetics-analysis/releases/latest |
+| All versions and what changed | https://github.com/hengxu2010/plate-kinetics-analysis/releases |
+| Report a problem or ask a question | https://github.com/hengxu2010/plate-kinetics-analysis/issues |
+| Cite this software (DOI) | https://doi.org/10.13140/RG.2.2.10226.06081 |
+| Project home page | https://synsaa.com/ |
+| Plate Kinetics Live, the program that records BMG plate-reader runs live | https://github.com/hengxu2010/plate-kinetics-live |
 
 ## Download
 
-| File ([release v3.23.0](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.23.0)) | What it is |
+| File ([release v3.24.3](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.24.3)) | What it is |
 | --- | --- |
-| `PlateKineticsAnalysis_v3.23.0.html` | The whole application in one HTML file: open it in a current desktop browser, also offline. In this repository it is `PlateKineticsAnalysis.html`. |
+| `PlateKineticsAnalysis_v3.24.3.html` | The whole application in one HTML file: open it in a current desktop browser, also offline. In this repository it is `PlateKineticsAnalysis.html`. |
 | `PlateKineticsAnalysis-Setup.exe` | Windows desktop program (installer). Opens `.pkd` files (projects, and the experiment files of Plate Kinetics Live) and project files of before (`.json`, `.pkproj`); checks this repository for updates and installs one only when its SHA-256 matches `SHA256SUMS.txt`. |
 | `PlateKineticsAnalysis-portable.zip` | The same desktop program, without installing |
 | `SHA256SUMS.txt` | SHA-256 of the files above |
 
-The [website](https://tools.fow.mobi/kinetics/) runs the same version as of 2026-11-29; it is maintained separately and may later run a newer one.
+The [website](https://kinetics.synsaa.com/) runs the same version as of 2026-12-04; it is maintained separately and may later run a newer one.
 
 ## Screenshots
 
@@ -68,7 +78,7 @@ Every well of each group, mean ± SD, wells without a rise marked; each group ag
 
 ## Quick start
 
-1. Open the [website](https://tools.fow.mobi/kinetics/), or download `PlateKineticsAnalysis_v3.23.0.html` from the [release](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.23.0) and open it in a current desktop browser (on Windows you can install the desktop program instead).
+1. Open the [website](https://kinetics.synsaa.com/), or download `PlateKineticsAnalysis_v3.24.3.html` from the [release](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.24.3) and open it in a current desktop browser (on Windows you can install the desktop program instead).
 2. Select **Import data** and choose your instrument export or spreadsheet.
 3. Check the detected data block, channel, wells and time unit in the preview. When the file has cycle numbers but no sampling times, enter the real reading interval.
 4. Name and group the wells, check the excluded wells, and choose the analysis settings.
@@ -82,7 +92,7 @@ Importing and analyzing happen in the browser; nothing is uploaded. Creating or 
 
 ## Citation
 
-hx_mao (2026). *Plate Kinetics Analysis* (Version 3.23.0) [Computer software]. https://doi.org/10.13140/RG.2.2.10226.06081
+hx_mao (2026). *Plate Kinetics Analysis* (Version 3.24.3) [Computer software]. https://doi.org/10.13140/RG.2.2.10226.06081
 
 The DOI was registered with version 3.5.1: [ResearchGate software record](https://www.researchgate.net/publication/417781156_Plate_Kinetics_Analysis_v351_A_Browser-Based_Tool_for_96-_and_384-Well_Kinetic_Data) · [Fixed v3.5.1 release](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.5.1).
 Machine-readable citation metadata is in [`CITATION.cff`](CITATION.cff).
@@ -114,5 +124,6 @@ When you report an issue, please give the version, the browser and the steps to 
 - **3.21** – selecting wells can skip the empty ones, and "Data range only" shows just the part of a 384-well plate that has data (never taller than the whole plate); Save says whether everything is saved; all plate layouts exported to and imported from one file; close all datasets, or all but the one in view, at once; one version number for the page and the programs.
 - **3.22** – Save saves the file of the dataset in front; the arrow beside it has Save as…, Save all and Save all in one project file…; each dataset in the list shows "●" while something of it is in no file; a project is never saved over an experiment file.
 - **3.23** – built to a full desktop software standard: a settings center (every setting in one place, searchable, each with what it does, a mark when changed and Reset; export and import; analysis settings say whether they come from the defaults, this PC or the project); the Fluent look in light, dark and high contrast with the accent colour and density of your choice; a start page with pinned recent files; the command palette (Ctrl+K), Find (Ctrl+F), Print (Ctrl+P), the key list (Ctrl+/) with keys you can change, and right-click menus; undo for every change; a damaged file is read as far as it goes; after a crash you choose what to recover; everything can be done by keyboard, and every text is in English and Chinese.
+- **3.24** – a new cover with four ways to start and a place to drop files; the example opens only when you choose it; the plate can show each well's value at a time (drag the line on the chart, type the time, or let Replay run it), and can be a white plate without the colours of the groups; a drag over the wells no longer gets stuck in the gaps; the numbers of the heat maps no longer lie over the names of the wells.
 
 </details>
