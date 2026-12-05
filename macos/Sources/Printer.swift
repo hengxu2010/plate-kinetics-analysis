@@ -81,11 +81,19 @@ final class Printer: NSObject, WKNavigationDelegate {
     }
 
     @objc private func printed(_ operation: NSPrintOperation, success: Bool, contextInfo: UnsafeMutableRawPointer?) {
+        var ok = success
+        var error: String?
         if let target = target {
             let size = ((try? FileManager.default.attributesOfItem(atPath: target.path))?[.size] as? NSNumber)?.intValue ?? 0
-            finish(success && size > 0, success && size > 0 ? nil : T("PDF 没有写成", "the PDF was not written"))
-        } else {
-            finish(success, nil)
+            ok = success && size > 0
+            error = ok ? nil : T("PDF 没有写成", "the PDF was not written")
+        }
+        // (the window is put away only after the print operation has let go of it: ordered out inside this callback,
+        // AppKit's window management stops the program)
+        let result = ok, problem = error
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            self.finish(result, problem)
         }
     }
 
