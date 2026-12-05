@@ -31,9 +31,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: The analysis page
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: hengxu2010/plate-kinetics-live
           ref: ${{ inputs.page_ref || 'main' }}
