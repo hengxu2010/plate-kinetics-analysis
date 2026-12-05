@@ -19,13 +19,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let settings = ProgramSettings(file: AppInfo.dataFolder.appendingPathComponent("settings.json"))
-        Log.verbose = settings.verbose
+        Log.verbose = settings.verbose || Log.echo       // (the self-test: the detailed log)
         Log.info(AppInfo.name + " " + AppInfo.version + " starts (macOS " + ProcessInfo.processInfo.operatingSystemVersionString + ")")
         // the last run did not end cleanly (it crashed, or was stopped): the page says so once
         let unclean = FileManager.default.fileExists(atPath: runningMark.path)
         if unclean { Log.warning("the program did not end cleanly the last time") }
         try? Clock.now().write(to: runningMark, atomically: true, encoding: .utf8)
 
+        Log.detail("the window is made")
         let shell = Shell(settings: settings)
         shell.lastRunUnclean = unclean
         shell.onLanguage = { [weak self] in self?.buildMenu() }

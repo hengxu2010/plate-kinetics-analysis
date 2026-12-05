@@ -59,6 +59,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: macos/tools
       - uses: actions/download-artifact@v4
         with:
           name: PlateKineticsAnalysis-macOS
@@ -72,29 +75,8 @@ jobs:
           lipo -info "Plate Kinetics Analysis.app/Contents/MacOS/PlateKineticsAnalysis"
           "Plate Kinetics Analysis.app/Contents/MacOS/PlateKineticsAnalysis" --version
           sw_vers; uname -m
-      - name: Self-test, first start
-        run: |
-          "dist/Plate Kinetics Analysis.app/Contents/MacOS/PlateKineticsAnalysis" --self-test="$PWD/selftest" --phase=1
-      - name: Self-test, second start
-        if: always()
-        run: |
-          "dist/Plate Kinetics Analysis.app/Contents/MacOS/PlateKineticsAnalysis" --self-test="$PWD/selftest" --phase=2
-      - name: Results
-        if: always()
-        # (also as annotations of the run: readable without signing in; a newline is %0A in them)
-        run: |
-          cat selftest/results-phase*.txt || true
-          for phase in 1 2; do
-            f="selftest/results-phase$phase.txt"
-            if [ ! -f "$f" ]; then echo "::error::${{ matrix.os }} phase $phase: no results (the program did not get that far)"; continue; fi
-            pass=$(grep -c '^PASS' "$f" || true); fail=$(grep -c '^FAIL' "$f" || true)
-            if [ "$fail" -gt 0 ]; then echo "::error::${{ matrix.os }} phase $phase: $fail failed, $pass passed%0A$(grep '^FAIL' "$f" | head -30 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; fi
-            echo "::notice::${{ matrix.os }} phase $phase: $pass passed, $fail failed%0A$(grep -v '^PASS' "$f" | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
-          done
-          crash=$(ls -t ~/Library/Logs/DiagnosticReports/PlateKineticsAnalysis* 2>/dev/null | head -1 || true)
-          if [ -n "$crash" ]; then echo "::error::${{ matrix.os }} crash report $(basename "$crash")%0A$(head -c 6000 "$crash" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; fi
-          log=selftest/profile/Logs/analysis.log
-          if [ -f "$log" ]; then echo "::notice::${{ matrix.os }} the program's log (last lines)%0A$(tail -25 "$log" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; fi
+      - name: Self-test (first and second start; results, a hang or a crash also as annotations)
+        run: bash macos/tools/ci-selftest.sh "$PWD/dist/Plate Kinetics Analysis.app/Contents/MacOS/PlateKineticsAnalysis" "$PWD/selftest" "${{ matrix.os }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -106,4 +88,5 @@ jobs:
             selftest/*.pdf
             selftest/work/*.pdf
             selftest/profile/Logs/*.log
+            selftest/*.ips
           if-no-files-found: warn

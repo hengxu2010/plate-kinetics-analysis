@@ -14,6 +14,9 @@ import AppKit
 import WebKit
 import PDFKit
 
+/// The step the self-test is at (read by its watchdog on another thread).
+var selfTestStep = "starting"
+
 @MainActor
 final class SelfTest: ShellAutomation {
     let out: URL
@@ -58,21 +61,44 @@ final class SelfTest: ShellAutomation {
 
     // ---- running
 
+    private var watchdog: DispatchSourceTimer?
+
     func begin(_ shell: Shell) {
         self.shell = shell
         try? FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        say("phase " + String(phase) + ": the window is made")
         Timer.scheduledTimer(withTimeInterval: 420, repeats: false) { _ in
             Task { @MainActor in
-                self.check("the self-test finished in time", false, "stopped after 7 minutes")
+                self.check("the self-test finished in time", false, "stopped after 7 minutes, at: " + selfTestStep)
                 self.write()
                 exit(3)
             }
         }
+        // (a second watchdog on a thread of its own: it ends the test also when the main thread is stuck)
+        let results = out.appendingPathComponent("results-phase" + String(phase) + ".txt")
+        let dog = DispatchSource.makeTimerSource(queue: DispatchQueue.global())
+        dog.schedule(deadline: .now() + 450)
+        dog.setEventHandler {
+            let text = "FAIL  the self-test finished in time  [the main thread did not answer for 450 s; the last step: " + selfTestStep + "]\n"
+            FileHandle.standardError.write(Data(text.utf8))
+            if let old = try? String(contentsOf: results, encoding: .utf8) { try? (old + text).write(to: results, atomically: true, encoding: .utf8) }
+            else { try? text.write(to: results, atomically: true, encoding: .utf8) }
+            exit(3)
+        }
+        dog.resume()
+        watchdog = dog
         Task { @MainActor in await self.run() }
+    }
+
+    /// What the test does now: printed (GitHub's machine keeps it) and kept for the watchdogs.
+    private func say(_ text: String) {
+        selfTestStep = text
+        FileHandle.standardError.write(Data(("self-test: " + text + "\n").utf8))
     }
 
     private func check(_ what: String, _ ok: Bool, _ detail: String = "") {
         results.append((ok ? "PASS" : "FAIL", what, detail))
+        say((ok ? "PASS " : "FAIL ") + what + (detail.isEmpty ? "" : " (" + detail + ")"))
         Log.info("self-test: " + (ok ? "PASS " : "FAIL ") + what + (detail.isEmpty ? "" : " (" + detail + ")"))
     }
     private func note(_ what: String, _ detail: String) { results.append(("INFO", what, detail)) }
@@ -150,10 +176,12 @@ final class SelfTest: ShellAutomation {
 
     private func run() async {
         guard let shell = shell else { return }
+        say("waiting for the page (pageReady)")
         let ready = await until(90) { shell.pageReady }
         check("the page loads and reaches its window (pageReady)", ready)
         guard ready else { finish(); return }
         await sleep(1.5)
+        say("asking the page about its world")
         let env = await jsObject("({ secure: window.isSecureContext, subtle: !!(window.crypto && crypto.subtle), idb: typeof indexedDB, platform: navigator.platform, desk: !!(window.chrome && chrome.webview && window.PKHost), version: (window.PKHost || {}).version, ua: navigator.userAgent, title: document.title })")
         note("the page's world", String(describing: env))
         check("a secure context (crypto, clipboard)", env["secure"] as? Bool == true)
@@ -167,12 +195,14 @@ final class SelfTest: ShellAutomation {
     // ---- phase 1
 
     private func phaseOne(_ shell: Shell) async {
+        say("storage: localStorage and IndexedDB")
         let ls = await js("(function () { try { localStorage.setItem('pk.mac.selftest', 'one'); return localStorage.getItem('pk.mac.selftest'); } catch (e) { return 'error: ' + e; } })()") as? String
         check("localStorage works", ls == "one", ls ?? "none")
         let idb = await jsAsync("return await new Promise(res => { const r = indexedDB.open('pk-mac-selftest', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onerror = () => res('error: ' + r.error); r.onsuccess = () => { const db = r.result; const tx = db.transaction('s', 'readwrite'); tx.objectStore('s').put('one', 'mark'); tx.oncomplete = () => { db.close(); res('ok'); }; tx.onerror = () => res('error: ' + tx.error); }; });") as? String
         check("IndexedDB works (the page's own autosave)", idb == "ok", idb ?? "none")
         await shot("1-start")
 
+        say("opening the example experiment file")
         // an experiment file of made-up data, opened as a double-click opens it
         let example = work.appendingPathComponent("Example run.pkd")
         let made = SelfTest.example()
@@ -192,6 +222,7 @@ final class SelfTest: ShellAutomation {
         await sleep(1)
         await shot("2-opened")
 
+        say("Save")
         // Save (the page's key): the analysis into the file, the measured data byte for byte
         from = messages.count
         _ = await js("window.__pkShell.press('save')")
@@ -210,6 +241,7 @@ final class SelfTest: ShellAutomation {
             check("the file before is kept as a hidden .bak", FileManager.default.fileExists(atPath: bak.path) && hidden)
         } else { check("the saved file reads back", false) }
 
+        say("Save after a change elsewhere")
         // someone else changed the file: asked (the test says Overwrite), then saved
         if let data = try? Data(contentsOf: example) {
             await sleep(1.1)
@@ -222,6 +254,7 @@ final class SelfTest: ShellAutomation {
             check("…and saved when the user says Overwrite", again?["ok"].map { JSON.write($0) } == "true")
         }
 
+        say("a file not handed out")
         // a file the window did not hand out is never written
         let other = work.appendingPathComponent("Not handed out.pkd")
         try? made.pkd.write(to: other)
@@ -230,6 +263,7 @@ final class SelfTest: ShellAutomation {
         let refused = await told("analysisSaved", after: from, within: 10) { $0["path"]?.string == other.path }
         check("the page cannot have the window write a file it did not open", refused?["ok"].map { JSON.write($0) } == "false" && (try? Data(contentsOf: other)) == made.pkd)
 
+        say("Save as")
         // Save as (the page's key): a new experiment file where the user says
         from = messages.count
         nextSaveName = "Example run copy.pkd"
@@ -239,6 +273,7 @@ final class SelfTest: ShellAutomation {
         check("Save as writes a new experiment file with the analysis",
               copy != nil && (try? PkFile.validate(Data(contentsOf: copyFile))) != nil && (try? PkFile.read(ZipReader(Data(contentsOf: copyFile)), all: false))?.analysisBytes != nil)
 
+        say("projects")
         // a project: asked where the first time, written without asking the next time; never over an experiment file
         var project = ZipWriter()
         project.add("README.txt", Data("self-test".utf8))
@@ -261,6 +296,7 @@ final class SelfTest: ShellAutomation {
         let p3 = await told("projectSaved", after: from, within: 10)
         check("a project never replaces an experiment file", p3?["ok"].map { JSON.write($0) } == "false" && PkFile.isExperiment(example))
 
+        say("a download")
         // a download of the page (an export)
         from = messages.count
         _ = await js("(function () { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['a,b\\n1,2\\n'], { type: 'text/csv' })); a.download = 'Self-test export.csv'; document.body.appendChild(a); a.click(); a.remove(); return true; })()")
@@ -268,6 +304,7 @@ final class SelfTest: ShellAutomation {
         let csv = try? String(contentsOf: work.appendingPathComponent("Self-test export.csv"), encoding: .utf8)
         check("an export of the page is saved where the user says", dl?["ok"].map { JSON.write($0) } == "true" && csv == "a,b\n1,2\n", csv ?? "no file")
 
+        say("PDF, A4 portrait")
         // PDF: A4 portrait of two pages, Letter landscape
         let pages = "<!DOCTYPE html><html><head><meta charset='utf-8'><style>@page{size:A4 portrait;margin:13mm 14mm}body{font:12pt -apple-system,sans-serif}h1{color:#077682}.next{page-break-before:always}</style></head><body><h1>Self-test report</h1><p>Made-up text. 孔板动力学分析。</p><table border='1'><tr><th>Well</th><th>Lag (h)</th></tr><tr><td>A1</td><td>4.5</td></tr></table><div class='next'><h1>Page 2</h1></div></body></html>"
         from = messages.count
@@ -275,21 +312,25 @@ final class SelfTest: ShellAutomation {
         let pdf1 = await told("pdfExported", after: from, within: 60)
         checkPdf(work.appendingPathComponent("Self-test A4.pdf"), pdf1, pages: 2, landscape: false, name: "3-pdf-a4")
         from = messages.count
+        say("PDF, Letter landscape")
         await pageSays(J(["cmd": "exportPdf", "html": pages.replacingOccurrences(of: "size:A4 portrait", with: "size:Letter landscape"), "filename": "Self-test Letter", "landscape": true, "pageSize": "Letter"]))
         let pdf2 = await told("pdfExported", after: from, within: 60)
         checkPdf(work.appendingPathComponent("Self-test Letter.pdf"), pdf2, pages: 2, landscape: true, name: "3-pdf-letter")
 
+        say("printing")
         // printing (the page prints through a hidden frame): to the system's printing; here into a PDF
         _ = await js("(function () { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0'; document.body.appendChild(f); f.onload = () => f.contentWindow.print(); f.srcdoc = '<!DOCTYPE html><html><head><style>@page{size:A4 portrait}</style></head><body><h1>Print test</h1></body></html>'; return true; })()")
         let printed = await until(60) { FileManager.default.fileExists(atPath: self.out.appendingPathComponent("print.pdf").path) }
         check("the page's printing reaches the system's printing", printed)
 
+        say("a web link")
         // a link to a web site: to the system's browser, never inside the program's window
         _ = await js("location.href = 'https://example.com/selftest'; true")
         await sleep(1.5)
         let still = (await js("location.protocol")) as? String
         check("a web link opens outside the program, the page stays", still == "pkapp:" && external.contains { $0.contains("example.com") }, (still ?? "") + " " + external.joined(separator: " "))
 
+        say("zoom")
         // the window's zoom
         from = messages.count
         await pageSays(J(["cmd": "zoom", "to": 1.25]))
@@ -298,6 +339,7 @@ final class SelfTest: ShellAutomation {
         await pageSays(J(["cmd": "zoom", "reset": true]))
         await sleep(0.5)
 
+        say("the settings")
         // the program's settings, as the page's settings center reads and writes them
         from = messages.count
         await pageSays(J(["cmd": "api", "id": "t1", "method": "GET", "path": "/api/settings"]))
@@ -312,6 +354,7 @@ final class SelfTest: ShellAutomation {
         let bad = await told("apiResult", after: from, within: 5) { $0["id"]?.string == "t3" }
         check("…a value that is not allowed is refused", bad?["status"].map { JSON.write($0) } == "400" && shell.settings.frequency == "weekly")
 
+        say("the check for updates")
         // the check for updates (GitHub may ask to wait: only noted)
         from = messages.count
         await pageSays(J(["cmd": "checkUpdate", "manual": true]))
@@ -322,6 +365,7 @@ final class SelfTest: ShellAutomation {
         }
         else { check("the check for updates answers", false) }
 
+        say("changed measured data")
         // measured data changed after the run: not opened without asking (the test says no)
         let tampered = Data(String(decoding: made.run, as: UTF8.self).replacingOccurrences(of: "\"Sample P\"", with: "\"Sample Q\"").utf8)
         var zip = ZipWriter()
@@ -336,6 +380,7 @@ final class SelfTest: ShellAutomation {
         let opened = await told("openLocalBatch", after: from, within: 6)
         check("a file whose measured data were changed is asked about, and not opened on No", dialogs.contains("checksum") && opened == nil)
 
+        say("About, settings, Chinese")
         // About, the settings center, the page in Chinese
         _ = await js("window.__pkShell.click('btnOffline')")
         _ = await jsTrue("document.querySelector('.modal-back .about')", within: 5)
@@ -355,6 +400,7 @@ final class SelfTest: ShellAutomation {
         _ = await js("(document.querySelector('#langSeg [data-lang=\"en\"]') || {}).click && document.querySelector('#langSeg [data-lang=\"en\"]').click(); true")
         await sleep(0.5)
 
+        say("the copy of the session")
         // the copy of the session the window keeps (the page writes it at most every 15 s)
         let mirrored = await until(25) { ((try? Data(contentsOf: shell.autosaveURL))?.count ?? 0) > 2 }
         check("the window keeps a copy of the session (autosave.json)", mirrored)
@@ -380,6 +426,7 @@ final class SelfTest: ShellAutomation {
     // ---- phase 2: a second start
 
     private func phaseTwo(_ shell: Shell) async {
+        say("phase 2: what was kept")
         let ls = await js("localStorage.getItem('pk.mac.selftest')") as? String
         check("localStorage is kept from the last start", ls == "one", ls ?? "none")
         let idb = await jsAsync("return await new Promise(res => { const r = indexedDB.open('pk-mac-selftest', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onerror = () => res('error'); r.onsuccess = () => { const db = r.result; try { const g = db.transaction('s').objectStore('s').get('mark'); g.onsuccess = () => { db.close(); res(String(g.result)); }; g.onerror = () => res('error'); } catch (e) { res('none: ' + e); } }; });") as? String
@@ -396,6 +443,7 @@ final class SelfTest: ShellAutomation {
     // ---- the end
 
     private func finish() {
+        say("writing the results and leaving")
         write()
         let failed = results.contains { $0.0 == "FAIL" }
         app?.endTest(failed ? 1 : 0)

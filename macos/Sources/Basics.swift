@@ -109,10 +109,14 @@ enum Log {
     static func error(_ text: String) { write("ERROR", text) }
     static func detail(_ text: String) { if verbose { write("DEBUG", text) } }
 
+    /// The self-test: every line also printed at once (a crash must not take the last lines with it).
+    static var echo = false
+
     private static func write(_ level: String, _ text: String) {
         // (a path in the user's home folder is written as ~/...: the log may be passed on)
         let home = NSHomeDirectory()
         let line = Clock.now() + " " + level + " " + text.replacingOccurrences(of: home, with: "~") + "\n"
+        if echo { FileHandle.standardError.write(Data(("log: " + line).utf8)) }
         queue.async {
             guard let data = line.data(using: .utf8) else { return }
             try? handle?.write(contentsOf: data)

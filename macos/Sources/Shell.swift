@@ -295,6 +295,7 @@ final class Shell: NSObject, NSWindowDelegate, WKNavigationDelegate, WKUIDelegat
 
     /// Shows the window with the page.
     func start() {
+        Log.info("the window opens with the page")
         installBridge()
         webView.load(URLRequest(url: Shell.pageURL))
         window.makeKeyAndOrderFront(nil)
@@ -402,6 +403,7 @@ final class Shell: NSObject, NSWindowDelegate, WKNavigationDelegate, WKUIDelegat
     }
 
     private func pageReadyMessage() {
+        Log.info("the page reached its window")
         pageReady = true
         tellRecent()
         toldZoom = -1
@@ -1126,6 +1128,7 @@ final class Shell: NSObject, NSWindowDelegate, WKNavigationDelegate, WKUIDelegat
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        Log.detail("loaded: " + (webView.url?.absoluteString ?? "?"))
         if webView.url?.absoluteString == "about:blank", let f = leftPage { leftPage = nil; f() }
     }
 

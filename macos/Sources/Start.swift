@@ -12,6 +12,22 @@ enum Main {
           the self-test:        PlateKineticsAnalysis --self-test=<folder> --phase=1   (then --phase=2)
         """
 
+    /// The self-test on a machine nobody watches: a crash prints where it happened before the program ends.
+    static func printCrashes() {
+        NSSetUncaughtExceptionHandler { exception in
+            let text = "uncaught exception " + exception.name.rawValue + ": " + (exception.reason ?? "") + "\n" + exception.callStackSymbols.joined(separator: "\n") + "\n"
+            FileHandle.standardError.write(Data(text.utf8))
+        }
+        for s in [SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT, SIGFPE] {
+            signal(s) { sig in
+                let text = "crash: signal " + String(sig) + "\n" + Thread.callStackSymbols.joined(separator: "\n") + "\n"
+                FileHandle.standardError.write(Data(text.utf8))
+                signal(sig, SIG_DFL)
+                raise(sig)
+            }
+        }
+    }
+
     static func option(_ name: String) -> String? {
         CommandLine.arguments.first { $0.hasPrefix(name) }.map { String($0.dropFirst(name.count)) }
     }
@@ -23,6 +39,8 @@ enum Main {
         let app = NSApplication.shared
         let delegate = AppDelegate()
         if let folder = option("--self-test="), !folder.isEmpty {
+            Log.echo = true
+            printCrashes()
             let out = URL(fileURLWithPath: folder, isDirectory: true)
             try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
             AppInfo.dataFolderOverride = out.appendingPathComponent("profile", isDirectory: true)
