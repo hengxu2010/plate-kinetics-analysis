@@ -1,0 +1,5 @@
+/* The program's name in Finder and the Dock on a Mac in Chinese */
+CFBundleDisplayName = "孔板动力学分析";
+"Plate Kinetics file" = "孔板动力学文件";
+"Plate Kinetics project (older format)" = "孔板动力学旧项目文件";
+"Kinetic data" = "动力学数据";

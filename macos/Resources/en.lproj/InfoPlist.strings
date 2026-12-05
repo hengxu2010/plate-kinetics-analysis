@@ -1,0 +1,2 @@
+/* The program's name in Finder and the Dock */
+CFBundleDisplayName = "Plate Kinetics Analysis";

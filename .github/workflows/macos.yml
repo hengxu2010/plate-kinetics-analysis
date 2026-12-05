@@ -1,0 +1,96 @@
+# The Mac program, built and tested on GitHub's Mac machines (free for a public repository). In the repository
+# hengxu2010/plate-kinetics-analysis this file is .github/workflows/macos.yml and the folder plate-kinetics-analysis-mac
+# is macos/. The page is taken from the public repository hengxu2010/plate-kinetics-live (web/PlateKineticsAnalysis.html)
+# at the ref given: its tag of the release (v3.24.3), or main.
+#   build: one program for Intel and Apple chips (macOS 12 and later), signed ad hoc, packed as PlateKineticsAnalysis-macOS.zip
+#   test:  the program's self-test (made-up data only) on an Apple-chip Mac with macOS 15, an Intel Mac with macOS 15 and an
+#          Apple-chip Mac with macOS 26; screenshots, PDFs and the results are kept as the run's files ("artifacts")
+# Nothing is published from here: a release is made by hand, with the zip and its SHA-256.
+name: macOS program
+
+on:
+  workflow_dispatch:
+    inputs:
+      page_ref:
+        description: "plate-kinetics-live: the tag (v3.24.3) or branch whose web/PlateKineticsAnalysis.html goes into the program"
+        required: true
+        default: main
+  push:
+    branches: [macos]
+    paths: ["macos/**", ".github/workflows/macos.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: The analysis page
+        uses: actions/checkout@v4
+        with:
+          repository: hengxu2010/plate-kinetics-live
+          ref: ${{ inputs.page_ref || 'main' }}
+          path: live
+          sparse-checkout: web/PlateKineticsAnalysis.html
+          sparse-checkout-cone-mode: false
+      - name: Build
+        run: bash macos/build.sh live/web/PlateKineticsAnalysis.html dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlateKineticsAnalysis-macOS
+          path: |
+            dist/PlateKineticsAnalysis-macOS.zip
+            dist/PlateKineticsAnalysis-macOS.zip.sha256
+          if-no-files-found: error
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PlateKineticsAnalysis-macOS
+          path: dist
+      - name: Unpack and check
+        run: |
+          cd dist
+          shasum -a 256 -c PlateKineticsAnalysis-macOS.zip.sha256
+          ditto -x -k PlateKineticsAnalysis-macOS.zip .
+          codesign --verify --deep --strict --verbose=2 "Plate Kinetics Analysis.app"
+          lipo -info "Plate Kinetics Analysis.app/Contents/MacOS/PlateKineticsAnalysis"
+          "Plate Kinetics Analysis.app/Contents/MacOS/PlateKineticsAnalysis" --version
+          sw_vers; uname -m
+      - name: Self-test, first start
+        run: |
+          "dist/Plate Kinetics Analysis.app/Contents/MacOS/PlateKineticsAnalysis" --self-test="$PWD/selftest" --phase=1
+      - name: Self-test, second start
+        if: always()
+        run: |
+          "dist/Plate Kinetics Analysis.app/Contents/MacOS/PlateKineticsAnalysis" --self-test="$PWD/selftest" --phase=2
+      - name: Results
+        if: always()
+        run: cat selftest/results-phase*.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-${{ matrix.os }}
+          path: |
+            selftest/*.txt
+            selftest/*.json
+            selftest/*.png
+            selftest/*.pdf
+            selftest/work/*.pdf
+            selftest/profile/Logs/*.log
+          if-no-files-found: warn
