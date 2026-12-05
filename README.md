@@ -37,35 +37,47 @@ The [website](https://kinetics.synsaa.com/) runs the same version as of 2026-12-
 Simulated data only: the application's own example data (“Try the example data”, with its example groups) and a simulated
 384-well plate.
 
-### 1. Overview
+### 1. Start
+
+[![Start: four ways to start, a place to drop files, the first steps and what is new](docs/screenshots/en/00-start.png)](docs/screenshots/en/00-start.png)
+
+What you see while nothing is open: four ways to start (import data, open a project or experiment file, a new plate layout, the example data), a place to drop files, the first steps and what is new in this version.
+
+### 2. Overview
 
 [![Overview: curve thumbnails, group mean curves and group statistics](docs/screenshots/en/01-overview.png)](docs/screenshots/en/01-overview.png)
 
-Curve thumbnails in every well, group mean curves with ± SD bands, and the group statistics (lag time, T50, maximum signal …).
+The example data: curve thumbnails in every well, group mean curves with ± SD bands, and the group statistics (positive wells, group call, lag time, T50 …).
 
-### 2. Import
+### 3. Import
 
 [![Import: a file recognized, with its layout and a preview](docs/screenshots/en/02-import.png)](docs/screenshots/en/02-import.png)
 
-A table file recognized on its own: its layout, the wells, time points and reading interval, the sample names, and a preview to check before importing.
+A table file of a 384-well plate recognized on its own: its layout, the wells, time points and reading interval, and a preview to check before importing. Without measurement data yet, a new plate layout can be named and grouped first.
 
-### 3. Heat map and curve parameters
+### 4. Heat map and curve parameters
 
-[![Lag-time heat map, selected wells with parameter markers and their parameters](docs/screenshots/en/03-heatmap-parameters.png)](docs/screenshots/en/03-heatmap-parameters.png)
+[![Lag-time heat map, the curves of the selected wells and their parameters](docs/screenshots/en/03-heatmap-parameters.png)](docs/screenshots/en/03-heatmap-parameters.png)
 
-Lag-time heat map of the plate; the curves of the selected wells with their parameter markers (lag time, T50, plateau, maximum-slope tangent) and their per-well parameters.
+Lag-time heat map of the plate (“—”: no value); the curves of the selected wells and their per-well parameters (lag time, T50, maximum fluorescence, time to plateau, maximum slope …).
 
-### 4. Grouping layers and the cross table
+### 5. The value at a time
+
+[![Each well's value at 10 h written into the well and colored on one scale](docs/screenshots/en/06-value-at-a-time.png)](docs/screenshots/en/06-value-at-a-time.png)
+
+“Wells: value at a time”: each well shows its value at one time (here 10 h) and is colored by it, on one scale over the whole run. Drag the line on the chart, type the time under the plate, or let Replay run it through the run.
+
+### 6. Grouping layers and the cross table
 
 [![384-well plate in two grouping layers, sample and dilution, with the cross table](docs/screenshots/en/04-layers-cross-table.png)](docs/screenshots/en/04-layers-cross-table.png)
 
-A 384-well plate grouped in two layers, Sample and Dilution, stacked on the plate; group mean curves by dilution; the cross table Sample × Dilution of the lag time (positive / valid wells, mean ± SD).
+A 384-well plate grouped in two layers, Sample and Dilution, stacked on the plate with the lag-time heat map; group mean curves by dilution; the cross table Sample × Dilution of the lag time (positive / valid wells, mean ± SD).
 
-### 5. Group comparison
+### 7. Group comparison
 
-[![Group comparison: every well, mean ± SD, each group against the positive control](docs/screenshots/en/05-group-comparison.png)](docs/screenshots/en/05-group-comparison.png)
+[![Comparison plot: every well of each group, mean ± SD, wells without a rise marked](docs/screenshots/en/05-group-comparison.png)](docs/screenshots/en/05-group-comparison.png)
 
-Every well of each group, mean ± SD, wells without a rise marked; each group against the positive control (Welch's t-test, Holm-adjusted) and an overall test.
+The lag time of every well of each group, mean ± SD; under the axis the wells with a value / all valid wells, above the plot the wells that did not rise (△). Significance tests are added with “Significance tests…”.
 
 ## Features
 
@@ -94,7 +106,7 @@ Importing and analyzing happen in the browser; nothing is uploaded. Creating or 
 
 hx_mao (2026). *Plate Kinetics Analysis* (Version 3.24.3) [Computer software]. https://doi.org/10.13140/RG.2.2.10226.06081
 
-The DOI was registered with version 3.5.1: [ResearchGate software record](https://www.researchgate.net/publication/417781156_Plate_Kinetics_Analysis_v351_A_Browser-Based_Tool_for_96-_and_384-Well_Kinetic_Data) · [Fixed v3.5.1 release](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.5.1).
+The DOI was registered with version 3.5.1: [ResearchGate software record](https://www.researchgate.net/publication/417781156) · [Fixed v3.5.1 release](https://github.com/hengxu2010/plate-kinetics-analysis/releases/tag/v3.5.1).
 Machine-readable citation metadata is in [`CITATION.cff`](CITATION.cff).
 
 ## License
@@ -125,5 +137,6 @@ When you report an issue, please give the version, the browser and the steps to 
 - **3.22** – Save saves the file of the dataset in front; the arrow beside it has Save as…, Save all and Save all in one project file…; each dataset in the list shows "●" while something of it is in no file; a project is never saved over an experiment file.
 - **3.23** – built to a full desktop software standard: a settings center (every setting in one place, searchable, each with what it does, a mark when changed and Reset; export and import; analysis settings say whether they come from the defaults, this PC or the project); the Fluent look in light, dark and high contrast with the accent colour and density of your choice; a start page with pinned recent files; the command palette (Ctrl+K), Find (Ctrl+F), Print (Ctrl+P), the key list (Ctrl+/) with keys you can change, and right-click menus; undo for every change; a damaged file is read as far as it goes; after a crash you choose what to recover; everything can be done by keyboard, and every text is in English and Chinese.
 - **3.24** – a new cover with four ways to start and a place to drop files; the example opens only when you choose it; the plate can show each well's value at a time (drag the line on the chart, type the time, or let Replay run it), and can be a white plate without the colours of the groups; a drag over the wells no longer gets stuck in the gaps; the numbers of the heat maps no longer lie over the names of the wells.
+- **3.24.2 – 3.24.3** – the website's new address https://kinetics.synsaa.com/; numbers in small wells of a 96-well plate fit the well (a low well shows the number alone); a time set by typing, the arrow keys or Replay is kept, as a drag of the line was; the white plate with stacked layers keeps the switch for the frames of every layer; full screen shows how to leave it, and the program no longer starts in full screen.
 
 </details>

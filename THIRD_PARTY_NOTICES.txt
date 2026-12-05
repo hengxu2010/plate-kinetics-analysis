@@ -1,4 +1,4 @@
-Plate Kinetics Analysis 3.19.0
+Plate Kinetics Analysis 3.24.3
 
 The original application code is licensed under the MIT License in LICENSE.
 Third-party components retain their own licenses and copyright notices.
