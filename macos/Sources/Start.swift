@@ -36,6 +36,9 @@ enum Main {
         let args = CommandLine.arguments
         if args.contains("--version") { print(AppInfo.version); return }
         if args.contains("--help") || args.contains("-h") { print(usage); return }
+        // an Objective-C exception ends the program where it is thrown (with a crash report) instead of being swallowed
+        // by the run loop: swallowed inside a task, it leaves Swift's concurrency in a state that crashes or hangs later
+        UserDefaults.standard.register(defaults: ["NSApplicationCrashOnExceptions": true])
         let app = NSApplication.shared
         let delegate = AppDelegate()
         if let folder = option("--self-test="), !folder.isEmpty {

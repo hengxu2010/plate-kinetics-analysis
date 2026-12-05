@@ -9,7 +9,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var selfTest: SelfTest?
     private var waiting: [URL] = []
     private var runningMark: URL { AppInfo.dataFolder.appendingPathComponent("running.mark") }
-    private let recentMenu = NSMenu()
+    // (a menu made new with every menu bar: a menu that is already the submenu of an item cannot be given to another -
+    // AppKit throws, and an exception inside a task leaves Swift's concurrency in a state that crashes WebKit later)
+    private var recentMenu = NSMenu()
+    private var menuChinese: Bool?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         // (files given at the start arrive before the window is there: they wait for it)
@@ -29,7 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Log.detail("the window is made")
         let shell = Shell(settings: settings)
         shell.lastRunUnclean = unclean
-        shell.onLanguage = { [weak self] in self?.buildMenu() }
+        shell.onLanguage = { [weak self] in if let self = self, self.menuChinese != Lang.chinese { self.buildMenu() } }
         shell.onRecent = { [weak self] in self?.fillRecentMenu() }
         self.shell = shell
         buildMenu()
@@ -76,6 +79,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // ---- the menu bar (in the page's language; commands of the page press its own keys, which the user may change)
 
     func buildMenu() {
+        menuChinese = Lang.chinese
+        recentMenu = NSMenu()
         let main = NSMenu()
         let name = AppInfo.name
 
