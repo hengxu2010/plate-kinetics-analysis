@@ -21,9 +21,28 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/web" "$work"
 sdk="$(xcrun --sdk macosx --show-sdk-path)"
 echo "Swift: $(xcrun swiftc --version 2>&1 | head -1)"
 
+# A compile step: its errors shown, and on GitHub also as annotations of the run (anybody can read those of a public
+# repository, without signing in), at most 10.
+compile() {
+  local name="$1"; shift
+  local log="$work/$name.log"
+  if ! "$@" > "$log" 2>&1; then
+    cat "$log"
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then
+      local folder="Sources"
+      [ "$name" = "make-icon" ] && folder="tools"
+      { grep -E ':[0-9]+:[0-9]+: error: ' "$log" || true; } | sort -u | head -10 |
+        sed -E "s#^(.*/)?([^/:]+):([0-9]+):([0-9]+): error: (.*)\$#::error file=macos/$folder/\\2,line=\\3,col=\\4::\\2:\\3: \\5#"
+      echo "::error::$name: $({ grep -cE ': error: ' "$log" || true; }) errors"
+    fi
+    exit 1
+  fi
+  echo "$name: $(grep -cE ': warning: ' "$log" || true) warnings"
+}
+
 # the program, for each kind of chip, then both in one file
 for arch in arm64 x86_64; do
-  xcrun swiftc -O -swift-version 5 -parse-as-library -target "$arch-apple-macos12.0" -sdk "$sdk" \
+  compile "swiftc-$arch" xcrun swiftc -O -swift-version 5 -parse-as-library -target "$arch-apple-macos12.0" -sdk "$sdk" \
     -module-name PlateKineticsAnalysis -o "$work/PlateKineticsAnalysis-$arch" "$here"/Sources/*.swift
 done
 lipo -create "$work/PlateKineticsAnalysis-arm64" "$work/PlateKineticsAnalysis-x86_64" -output "$app/Contents/MacOS/PlateKineticsAnalysis"
@@ -41,7 +60,7 @@ for lang in en zh-Hans; do
   plutil -lint "$app/Contents/Resources/$lang.lproj/InfoPlist.strings"
 done
 cp "$here/LICENSE" "$app/Contents/Resources/LICENSE.txt"
-xcrun swiftc -O -sdk "$sdk" -o "$work/make-icon" "$here/tools/make-icon.swift"
+compile "make-icon" xcrun swiftc -O -sdk "$sdk" -o "$work/make-icon" "$here/tools/make-icon.swift"
 "$work/make-icon" "$work/AppIcon.iconset"
 iconutil -c icns "$work/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
 
